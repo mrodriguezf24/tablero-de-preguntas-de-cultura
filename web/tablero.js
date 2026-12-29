@@ -190,7 +190,7 @@ function pintarJuego(e) {
   const nombre = (i) => e.equipos[i].nombre;
   poner("#mensaje", p.ganador !== null ? `${p.pozo * p.mult} puntos para ${nombre(p.ganador)}`
     : p.robo ? `${nombre(p.turno)} puede robar los puntos`
-    : p.turno === null ? "Selecciona el equipo que va a jugar" : `Juega ${nombre(p.turno)}`);
+    : p.turno === null ? "Selecciona el equipo" : `Juega ${nombre(p.turno)}`);
 }
 
 function pintarFinal(e, antes) {

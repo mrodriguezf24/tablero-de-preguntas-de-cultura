@@ -31,3 +31,6 @@ details { background: #1b051e; border-radius: 12px; padding: 14px; } summary { f
 #desconectado { position: sticky; top: 0; z-index: 5; background: var(--rojo); color: #fff; text-align: center; font-weight: 700; padding: 10px; }
 .bloqueada { opacity: .4; }
 .equipo.elegir { border-color: var(--cempa); border-style: dashed; }
+/* El aviso sale abajo para no tapar los botones de equipo */
+#aviso { top: auto; bottom: calc(104px + env(safe-area-inset-bottom)); width: max-content; pointer-events: none; transform: translate(-50%, 300px); visibility: hidden; }
+#aviso.visible { visibility: visible; }
