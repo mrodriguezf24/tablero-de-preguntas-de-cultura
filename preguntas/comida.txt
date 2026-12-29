@@ -1,0 +1,58 @@
+# Comida
+
+Menciona algo que le pones a los tacos
+- Salsa = 35
+- Limón = 23
+- Cilantro = 17
+- Cebolla = 14
+- Guacamole = 8
+
+Menciona un guisado que nunca falta en la tamaliza o taquiza
+- Chicharrón en salsa = 28
+- Tinga = 24
+- Rajas con crema = 19
+- Mole = 16
+- Papas con chorizo = 10
+
+Menciona algo que se come cuando hace frío
+- Pozole = 29
+- Caldo de pollo = 25
+- Tamales = 20
+- Pan dulce = 14
+- Sopa de fideo = 9
+
+Menciona un pan dulce
+- Concha = 45
+- Oreja = 19
+- Cuernito = 13
+- Dona = 11
+- Polvorón = 6
+- Beso = 4
+
+Menciona algo que se compra en un puesto afuera de la escuela
+- Papas con salsa = 30
+- Elote o esquite = 26
+- Dulces enchilados = 18
+- Fruta con chile = 14
+- Raspado = 9
+
+Menciona un sabor de agua fresca
+- Jamaica = 34
+- Horchata = 30
+- Limón = 16
+- Tamarindo = 11
+- Sandía = 6
+
+Menciona algo que siempre hay en el refri de una casa mexicana
+- Huevos = 28
+- Leche = 23
+- Frijoles = 20
+- Salsa = 14
+- Queso = 10
+
+Menciona algo que se te quema cuando te distraes cocinando
+- Las tortillas = 36
+- El arroz = 27
+- Los frijoles = 17
+- La leche = 12
+- El pan = 6

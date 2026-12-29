@@ -1,0 +1,57 @@
+# Fiestas y tradiciones
+
+Menciona algo que no puede faltar en una posada
+- Piñata = 36
+- Ponche = 27
+- Tamales = 15
+- Aguinaldos = 12
+- Velitas = 7
+
+Menciona algo que se pone en una ofrenda de Día de Muertos
+- Flor de cempasúchil = 32
+- Fotos = 24
+- Pan de muerto = 20
+- Velas = 13
+- Papel picado = 8
+
+Menciona algo que pasa en todas las bodas
+- La víbora de la mar = 30
+- Alguien toma de más = 25
+- Lanzan el ramo = 20
+- Los novios lloran = 13
+- Se acaba la comida = 8
+
+Menciona una canción o ritmo que pone a bailar a todos
+- Cumbia = 38
+- Payaso de rodeo = 24
+- Salsa = 15
+- Reguetón = 13
+- Banda = 8
+
+Menciona algo que haces la noche del 15 de septiembre
+- Dar el grito = 35
+- Cenar pozole = 26
+- Ver los fuegos artificiales = 17
+- Vestirte de mexicano = 12
+- Brindar con tequila = 8
+
+Menciona algo que se hace en Año Nuevo para la suerte
+- Comer doce uvas = 41
+- Ropa interior de color = 23
+- Sacar las maletas = 17
+- Barrer la casa = 10
+- Prender velas = 6
+
+Menciona algo que se rellena en una piñata
+- Dulces = 39
+- Cacahuates = 20
+- Mandarinas = 16
+- Cañas = 11
+- Juguetitos = 9
+
+Menciona algo típico de una fiesta de quince años
+- El vals = 34
+- El vestido = 26
+- Los chambelanes = 20
+- El pastel = 11
+- La última muñeca = 7

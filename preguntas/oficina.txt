@@ -1,0 +1,57 @@
+# Oficina
+
+Menciona un pretexto para llegar tarde al trabajo
+- El tráfico = 42
+- No sonó la alarma = 24
+- El transporte = 15
+- Se ponchó la llanta = 10
+- Una cita médica = 6
+
+Menciona algo que se roban en la oficina
+- Plumas = 34
+- La comida del refri = 28
+- Hojas = 15
+- Tazas = 11
+- El cargador = 9
+
+Menciona algo que haces en una junta aburrida
+- Ver el celular = 37
+- Dibujar = 22
+- Pensar en la comida = 17
+- Bostezar = 13
+- Fingir que anotas = 8
+
+Menciona algo que todos esperan en el trabajo
+- La quincena = 38
+- El viernes = 22
+- El aguinaldo = 17
+- Las vacaciones = 13
+- La hora de comer = 8
+
+Menciona un tipo de compañero que hay en toda oficina
+- El chismoso = 33
+- El flojo = 24
+- El barbero = 19
+- El que vende algo = 13
+- El que llega tarde = 8
+
+Menciona algo que hay en tu escritorio
+- Computadora = 35
+- Café o agua = 23
+- Plumas = 17
+- Papeles = 14
+- Fotos = 7
+
+Menciona una frase típica de un correo de trabajo
+- Quedo atento = 33
+- Saludos cordiales = 26
+- Adjunto archivo = 18
+- Según lo acordado = 13
+- Con carácter urgente = 7
+
+Menciona algo que pasa en la fiesta de fin de año del trabajo
+- Alguien se emborracha = 34
+- El intercambio = 23
+- La rifa = 18
+- El jefe baila = 14
+- Nace un romance = 8

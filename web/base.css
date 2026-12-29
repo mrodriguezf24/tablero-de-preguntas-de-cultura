@@ -1,0 +1,20 @@
+@font-face { font-family: Bowlby; src: url(bowlby.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Figtree; src: url(figtree.woff2) format("woff2"); font-weight: 300 900; font-display: block; }
+:root {
+  --rosa: #d3125f; --rosa-hondo: #a30a4a; --noche: #2a0a2e; --noche-2: #431549;
+  --cempa: #ffab0f; --crema: #fff3dc; --turquesa: #12a79d; --rojo: #e5251f;
+  --titulo: Bowlby, "Arial Black", sans-serif; --texto: Figtree, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font-family: var(--texto); color: var(--crema); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+button:disabled { cursor: default; opacity: .4; }
+:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
+#aviso {
+  position: fixed; left: 50%; top: 16px; z-index: 90; transform: translate(-50%, -300%);
+  max-width: 90vw; padding: 12px 20px; border-radius: 12px; background: var(--crema); color: var(--noche);
+  font-weight: 700; transition: transform .25s; box-shadow: 0 6px 24px #0006;
+}
+#aviso.visible { transform: translate(-50%, 0); }

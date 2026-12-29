@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar preguntas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d3125f'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23ffab0f' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/base.css">
+<style>
+body { background: var(--noche); font-size: 17px; }
+main { max-width: 860px; margin: auto; padding: 28px 20px 50px; display: grid; gap: 16px; }
+h1 { font: 400 34px/1.1 var(--titulo); color: var(--cempa); }
+a { color: var(--cempa); font-weight: 700; } code { background: var(--noche-2); padding: 1px 6px; border-radius: 5px; }
+.fila { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; } label { display: grid; gap: 6px; font-weight: 600; flex: 1; min-width: 220px; }
+select, textarea { background: #1b051e; border: 2px solid #7a4a80; border-radius: 12px; padding: 12px; width: 100%; } select option { color: #000; }
+textarea { min-height: 55vh; line-height: 1.5; resize: vertical; }
+button { background: var(--cempa); color: var(--noche); font-weight: 800; padding: 14px 24px; border-radius: 12px; justify-self: start; }
+</style>
+</head>
+<body>
+<div id="aviso" role="status"></div>
+<main>
+  <a href="/">Volver al tablero</a>
+  <h1>Editar preguntas</h1>
+  <p>Escribe la pregunta en una línea y debajo sus respuestas, de 2 a 8, así: <code>- Respuesta = 30</code>. La primera línea lleva el nombre de la categoría: <code># Nombre</code>. Si cambias ese nombre, se guarda como categoría nueva.</p>
+  <div class="fila"><label>Categoría <select id="cual"></select></label></div>
+  <label>Preguntas <textarea id="texto" spellcheck="true"></textarea></label>
+  <button id="guardar">Guardar categoría</button>
+</main>
+<script src="/web/comun.js"></script>
+<script>
+let cats = [];
+const plantilla = "# Nueva categoría\n\nMenciona algo que...\n- Primera respuesta = 40\n- Segunda respuesta = 25\n- Tercera respuesta = 15\n";
+const mostrar = () => { const c = cats.find((x) => x.id === $("#cual").value); $("#texto").value = c ? c.texto : plantilla; };
+async function cargar(nombre) {
+  cats = await pedir("/api/preguntas");
+  $("#cual").replaceChildren(...cats.map((c) => new Option(c.nombre, c.id)), new Option("+ Crear una categoría nueva", ""));
+  const c = cats.find((x) => x.nombre === nombre);
+  if (c) $("#cual").value = c.id;
+  mostrar();
+}
+$("#cual").onchange = mostrar;
+$("#guardar").onclick = async () => {
+  const texto = $("#texto").value;
+  try {
+    await pedir("/api/preguntas", { texto });
+    await cargar(texto.split("\n").find((l) => l.trim().startsWith("#")).replace(/^[\s#]+/, "").trim());
+    avisar("Categoría guardada");
+  } catch (e) { avisar(e.message); }
+};
+cargar().catch((e) => avisar(e.message));
+</script>
+</body>
+</html>

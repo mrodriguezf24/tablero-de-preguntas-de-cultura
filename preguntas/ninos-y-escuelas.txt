@@ -1,0 +1,58 @@
+# Niños y escuelas
+
+Menciona un pretexto para no entregar la tarea
+- Se me olvidó = 36
+- Se la comió el perro = 25
+- Estuve enfermo = 15
+- No le entendí = 12
+- Se fue la luz = 8
+
+Menciona algo que hay en una lonchera
+- Sándwich = 35
+- Jugo = 25
+- Fruta = 19
+- Galletas = 12
+- Yogur = 6
+
+Menciona un juego del recreo
+- Futbol = 31
+- Las traes = 27
+- Escondidillas = 20
+- Avión = 11
+- Canicas = 7
+
+Menciona la materia que más cuesta trabajo
+- Matemáticas = 49
+- Química = 17
+- Física = 14
+- Inglés = 10
+- Historia = 7
+
+Menciona algo que los niños siempre pierden
+- El suéter = 34
+- Los lápices = 26
+- La lonchera = 15
+- Los juguetes = 13
+- Un calcetín = 8
+
+Menciona algo que un niño quiere ser de grande
+- Futbolista = 27
+- Doctor = 23
+- Bombero = 17
+- Policía = 13
+- Maestro = 10
+- Astronauta = 7
+
+Menciona algo que dicen los maestros cuando hay ruido
+- Guarden silencio = 37
+- Yo no tengo prisa = 24
+- Los voy a dejar sin recreo = 18
+- ¿Quieren pasar a dar la clase? = 12
+- Voy a hablar con sus papás = 7
+
+Menciona algo que piden de último minuto para la escuela
+- Una cartulina = 39
+- Una monografía = 22
+- Un disfraz = 17
+- Material reciclado = 11
+- Dinero = 8

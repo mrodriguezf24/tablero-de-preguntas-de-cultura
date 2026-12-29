@@ -1,0 +1,99 @@
+"""python -m unittest discover pruebas"""
+import random
+import sys
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+from juego import Juego, cargar_categorias, leer_categoria  # noqa: E402
+
+CAT = leer_categoria("# Prueba\nUno\n- a = 40\n- b = 30\n- c = 10\nDos\n- a = 50\n- b = 5\nTres\n- a = 9\n- b = 8\n")
+
+
+class Reglas(unittest.TestCase):
+    def setUp(self):
+        self.j = Juego({"prueba": CAT}, random.Random(1))
+        self.a("iniciar", categoria="todos", rondas=3)
+        # orden fijo para las cuentas
+        self.j.e["cola"] = [dict(p, tema="Prueba") for p in CAT["preguntas"]]
+        self.j._poner_ronda(1)
+
+    def a(self, tipo, **d):
+        self.j.accion(tipo, d)
+
+    def puntos(self):
+        return [q["puntos"] for q in self.j.e["equipos"]]
+
+    def test_completar_tablero(self):
+        self.a("turno", equipo=0)
+        for i in range(3):
+            self.a("abrir", i=i)
+        self.assertEqual(self.puntos(), [80, 0])
+
+    def test_robo_logrado(self):
+        self.a("turno", equipo=0); self.a("abrir", i=0)
+        for _ in range(3):
+            self.a("tache")
+        self.assertTrue(self.j.e["pregunta"]["robo"])
+        self.a("abrir", i=1)
+        self.assertEqual(self.puntos(), [0, 70])
+        self.a("abrir", i=2)  # destapar lo que faltó no suma
+        self.assertEqual(self.puntos(), [0, 70])
+
+    def test_robo_fallido_y_deshacer(self):
+        self.a("turno", equipo=0); self.a("abrir", i=0)
+        for _ in range(4):
+            self.a("tache")
+        self.assertEqual(self.puntos(), [40, 0])
+        with self.assertRaises(ValueError):
+            self.a("tache")
+        self.a("deshacer")
+        self.assertEqual(self.puntos(), [0, 0])
+        self.assertTrue(self.j.e["pregunta"]["robo"])
+
+    def test_duelo_no_acumula_taches(self):
+        self.a("tache")
+        self.assertEqual(self.j.e["pregunta"]["taches"], 0)
+
+    def test_doble_y_triple(self):
+        self.assertEqual(self.j.e["pregunta"]["mult"], 1)
+        self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 2)
+        self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 3)
+        self.a("turno", equipo=1); self.a("abrir", i=0); self.a("abrir", i=1)
+        self.assertEqual(self.puntos(), [0, 51])
+        self.a("siguiente"); self.assertEqual(self.j.e["fase"], "final")
+
+    def test_acciones_invalidas(self):
+        for tipo, d in (("nada", {}), ("abrir", {"i": 99}), ("abrir", {}), ("turno", {"equipo": 7}), (None, {})):
+            with self.assertRaises(ValueError):
+                self.a(tipo, **d)
+
+
+class Preguntas(unittest.TestCase):
+    def test_archivos_incluidos(self):
+        cats, errores = cargar_categorias(RAIZ / "preguntas")
+        self.assertEqual(errores, [])
+        for c in cats.values():
+            for p in c["preguntas"]:
+                self.assertLessEqual(sum(r["puntos"] for r in p["respuestas"]), 100, p["texto"])
+
+    def test_todos_mezcla_y_no_repite(self):
+        cats, _ = cargar_categorias(RAIZ / "preguntas")
+        j = Juego(cats, random.Random(3))
+        vistas, temas = [], set()
+        for _ in range(4):
+            j.accion("iniciar", {"categoria": "todos", "rondas": 10})
+            vistas += [p["texto"] for p in j.e["cola"]]
+            temas |= {p["tema"] for p in j.e["cola"]}
+        self.assertEqual(len(set(vistas)), 40)
+        self.assertEqual(len(temas), len(cats))
+
+    def test_formato_malo(self):
+        for t in ("", "# X", "Pregunta\n- a = 1\n- b = 2", "# X\nP\n- a", "# X\nP\n- a = 3", "# Todos\nP\n- a = 1\n- b = 1"):
+            with self.assertRaises(ValueError):
+                leer_categoria(t)
+
+
+if __name__ == "__main__":
+    unittest.main()

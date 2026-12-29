@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100 Mexicanos Dijeron</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d3125f'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23ffab0f' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/base.css">
+<link rel="stylesheet" href="/web/tablero.css">
+</head>
+<body>
+<div id="papel" aria-hidden="true"></div>
+<div id="aviso" role="status"></div>
+
+<main id="menu" class="escena" hidden>
+  <div class="portada">
+    <h1><span class="cien">100</span><span>Mexicanos</span><span>Dijeron</span></h1>
+    <button class="grande" id="empezar">Iniciar partida</button>
+    <nav>
+      <button data-accion="musica" id="btn-musica"></button>
+      <button id="pantalla">Pantalla completa</button>
+      <a href="/preguntas">Editar preguntas</a>
+    </nav>
+  </div>
+  <aside class="boleto">
+    <h2>Control en tu celular</h2>
+    <div id="qr"></div>
+    <p id="qr-estado"></p>
+    <button id="otra-red" hidden>¿No abre? Probar otra red</button>
+  </aside>
+</main>
+
+<main id="categorias" class="escena" hidden>
+  <header><button data-accion="menu">Volver</button><h2>Elige una categoría</h2>
+    <label>Rondas <select id="rondas"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
+  </header>
+  <div id="lista-categorias"></div>
+</main>
+
+<main id="juego" class="escena" hidden>
+  <section class="marcador">
+    <button class="equipo" data-equipo="0"><span class="nombre"></span><span class="puntos"></span></button>
+    <div class="pozo"><span id="ronda"></span><strong id="pozo"></strong><span id="mult"></span></div>
+    <button class="equipo" data-equipo="1"><span class="nombre"></span><span class="puntos"></span></button>
+  </section>
+  <button id="pregunta"></button>
+  <section id="tablero"></section>
+  <footer><div id="taches" aria-label="Taches"></div><p id="mensaje"></p><div class="mandos">
+    <button data-accion="deshacer" title="Tecla Z">Deshacer</button>
+    <button data-accion="tache" title="Tecla X">Tache</button>
+    <button data-accion="siguiente" title="Tecla N">Siguiente</button>
+  </div></footer>
+</main>
+
+<main id="final" class="escena" hidden>
+  <p id="final-titulo"></p><h2 id="ganador"></h2><div id="final-puntos"></div>
+  <div class="fila"><button class="grande" data-accion="elegir">Otra partida</button><button data-accion="menu">Volver al menú</button></div>
+</main>
+
+<div id="equis" aria-hidden="true"></div>
+<button id="activar-sonido" hidden>Haz clic aquí para activar el sonido</button>
+<script src="/web/qrcode.js"></script>
+<script src="/web/comun.js"></script>
+<script src="/web/tablero.js"></script>
+</body>
+</html>

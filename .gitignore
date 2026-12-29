@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# Audios personales: se quedan en tu computadora y no se suben a GitHub
+sonidos/mios/*
+!sonidos/mios/LEEME.txt

@@ -1,0 +1,58 @@
+# Familia
+
+Menciona algo que tu mamá siempre te dice antes de salir
+- Llévate un suéter = 36
+- Con cuidado = 24
+- Avísame cuando llegues = 18
+- No llegues tarde = 12
+- ¿Con quién vas? = 7
+
+Menciona a un familiar que nunca falta en las reuniones
+- La abuela = 33
+- El tío bromista = 27
+- La tía preguntona = 19
+- Los primos = 12
+- El cuñado = 8
+
+Menciona un motivo por el que se pelean los hermanos
+- La ropa = 29
+- El control de la tele = 24
+- El baño = 18
+- Quién lava los trastes = 15
+- La comida = 9
+- El asiento del coche = 5
+
+Menciona algo que hay en casa de toda abuelita
+- Fotos de la familia = 31
+- Figuritas de porcelana = 23
+- Plantas = 18
+- Una virgen o santo = 14
+- Carpetitas tejidas = 9
+
+Menciona algo que se hereda en la familia
+- La casa = 30
+- Las recetas = 24
+- El carácter = 17
+- Las joyas = 14
+- La nariz = 9
+
+Menciona una excusa para no ir a una comida familiar
+- Tengo trabajo = 37
+- Estoy enfermo = 26
+- No tengo dinero = 14
+- Ya tenía planes = 13
+- Se descompuso el coche = 7
+
+Menciona algo que hace papá los domingos
+- Ver el futbol = 34
+- Dormir = 25
+- Carne asada = 20
+- Lavar el coche = 13
+- Arreglar algo de la casa = 6
+
+Menciona algo que la familia guarda "por si se ofrece"
+- Bolsas de plástico = 38
+- Botes de crema = 25
+- Cajas de cartón = 14
+- Cables viejos = 12
+- Moños de regalo = 7

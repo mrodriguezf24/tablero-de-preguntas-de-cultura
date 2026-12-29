@@ -1,0 +1,57 @@
+# Parejas
+
+Menciona algo por lo que discuten las parejas
+- Celos = 33
+- Dinero = 26
+- El celular = 17
+- La limpieza = 12
+- La familia política = 9
+
+Menciona un lugar para una primera cita
+- El cine = 34
+- Un café = 27
+- Un restaurante = 18
+- Un parque = 13
+- La feria = 5
+
+Menciona un regalo clásico de San Valentín
+- Flores = 36
+- Chocolates = 28
+- Un peluche = 18
+- Una cena = 9
+- Una carta = 6
+
+Menciona un apodo cariñoso entre parejas
+- Amor = 37
+- Gordo o gorda = 24
+- Bebé = 17
+- Mi vida = 12
+- Corazón = 8
+
+Menciona algo que tu pareja hace dormida
+- Roncar = 40
+- Quitarte las cobijas = 26
+- Hablar = 14
+- Abrazarte = 10
+- Patear = 8
+
+Menciona algo que escondes de tu pareja
+- Lo que gastaste = 35
+- Comida = 22
+- Mensajes = 18
+- Un regalo = 13
+- A tu ex = 9
+
+Menciona una señal de que alguien está enamorado
+- Sonríe solo = 31
+- Está pegado al celular = 25
+- Se arregla más = 20
+- Suspira = 13
+- Anda distraído = 8
+
+Menciona algo que contestan cuando preguntas "¿qué tienes?"
+- Nada = 48
+- Tú sabes = 21
+- Estoy cansado = 13
+- Luego hablamos = 9
+- Hambre = 6
