@@ -52,9 +52,22 @@ class Reglas(unittest.TestCase):
         self.assertEqual(self.puntos(), [0, 0])
         self.assertTrue(self.j.e["pregunta"]["robo"])
 
-    def test_duelo_no_acumula_taches(self):
-        self.a("tache")
-        self.assertEqual(self.j.e["pregunta"]["taches"], 0)
+    def test_sin_equipo_no_se_puede_jugar(self):
+        antes = self.j.evento["id"]
+        self.a("tache"); self.a("abrir", i=0)
+        self.assertEqual(self.j.evento["id"], antes)
+        self.a("abrir", i=1)  # tercer intento: aparece el aviso
+        self.assertEqual(self.j.evento["tipo"], "falta_equipo")
+        p = self.j.e["pregunta"]
+        self.assertEqual((p["taches"], p["pozo"], any(r["abierta"] for r in p["respuestas"])), (0, 0, False))
+        self.a("pregunta")  # mostrar la pregunta sí se puede
+        self.assertTrue(self.j.e["pregunta"]["visible"])
+        self.a("turno", equipo=1); self.a("abrir", i=0)
+        self.assertEqual(self.j.e["pregunta"]["pozo"], 40)
+
+    def test_cada_ronda_pide_equipo(self):
+        self.a("turno", equipo=0); self.a("siguiente"); self.a("abrir", i=0)
+        self.assertEqual(self.j.e["pregunta"]["pozo"], 0)
 
     def test_doble_y_triple(self):
         self.assertEqual(self.j.e["pregunta"]["mult"], 1)

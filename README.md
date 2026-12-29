@@ -14,7 +14,7 @@ Para usar el celular, conéctalo a la misma red Wi-Fi y escanea el QR del menú.
 ## Cómo se juega
 
 1. Elige una categoría, o **Todos los temas** para revolver preguntas de todas.
-2. Muestra la pregunta. Marca qué equipo contestó primero.
+2. Muestra la pregunta y selecciona el equipo que contestó primero. Mientras no haya equipo, las respuestas y las taches están bloqueadas; al tercer intento aparece un recordatorio.
 3. Destapa las respuestas correctas y marca las taches.
 4. Con tres taches, el otro equipo puede robar los puntos con una respuesta.
 5. La penúltima ronda vale doble y la última triple. Se puede cambiar desde el celular.

@@ -64,7 +64,15 @@ function ajustarMusica() {
 audio.onstatechange = ajustarMusica;
 for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => audio.resume());
 
+let relojFalta;
+function avisarFaltaEquipo() {
+  $("#falta-equipo").hidden = false;
+  clearTimeout(relojFalta);
+  relojFalta = setTimeout(() => { $("#falta-equipo").hidden = true; }, 3500);
+}
+
 function reaccionar(tipo) {
+  if (tipo === "falta_equipo") { avisarFaltaEquipo(); return tocar("pregunta"); }
   if (tipo === "silencio" || tipo === "menu") return callar();
   if (tipo.startsWith("tache")) {
     const n = Number(tipo.slice(5)) || 1;
@@ -92,6 +100,7 @@ function pintar(e) {
   }
   // El foco no debe quedarse en un botón de la pantalla anterior.
   if (antes && antes.fase !== e.fase) document.activeElement.blur();
+  if (e.fase !== "juego") $("#falta-equipo").hidden = true;
   for (const f of ["menu", "categorias", "juego", "final"]) $("#" + f).hidden = e.fase !== f;
   if (e.evento.id !== ultimoEvento) {
     if (ultimoEvento !== null && e.evento.tipo) reaccionar(e.evento.tipo);
@@ -140,6 +149,9 @@ function contar(nodo, hasta) {
 let idTablero = "";
 function pintarJuego(e) {
   const p = e.pregunta;
+  const sinEquipo = p.turno === null && p.ganador === null;
+  $("#juego").classList.toggle("sin-equipo", sinEquipo);
+  if (!sinEquipo) $("#falta-equipo").hidden = true;
   document.querySelectorAll(".equipo").forEach((b, i) => {
     b.classList.toggle("turno", p.turno === i && p.ganador === null);
     b.querySelector(".nombre").textContent = e.equipos[i].nombre;
@@ -178,7 +190,7 @@ function pintarJuego(e) {
   const nombre = (i) => e.equipos[i].nombre;
   poner("#mensaje", p.ganador !== null ? `${p.pozo * p.mult} puntos para ${nombre(p.ganador)}`
     : p.robo ? `${nombre(p.turno)} puede robar los puntos`
-    : p.turno === null ? "¿Quién responde primero?" : `Juega ${nombre(p.turno)}`);
+    : p.turno === null ? "Selecciona el equipo que va a jugar" : `Juega ${nombre(p.turno)}`);
 }
 
 function pintarFinal(e, antes) {

@@ -120,3 +120,17 @@ kbd, #ayuda dt { font: 800 1em var(--texto); background: var(--noche); color: va
 #qr-ayuda { width: calc(var(--u) * 25); }
 #ayuda dl { display: grid; grid-template-columns: auto auto; gap: .55em 1em; align-items: center; font-size: calc(var(--u) * 1.9); font-weight: 600; }
 #ayuda dt { justify-self: end; background: var(--noche-2); } #ayuda dd { margin: 0; }
+
+/* Sin equipo elegido, las jugadas están bloqueadas */
+.sin-equipo .ficha, .sin-equipo [data-accion="tache"] { cursor: not-allowed; }
+.sin-equipo .frente { filter: saturate(.45) brightness(.75); }
+.sin-equipo [data-accion="tache"] { opacity: .4; }
+.sin-equipo .equipo { border-color: var(--cempa); animation: elegir 1.1s ease-in-out infinite alternate; }
+@keyframes elegir { from { border-color: #ffab0f33; } }
+#falta-equipo {
+  position: fixed; inset: 0; margin: auto; z-index: 30; width: fit-content; height: fit-content; max-width: 88vw; pointer-events: none;
+  background: var(--cempa); color: var(--noche); font: 400 calc(var(--u) * 5)/1.15 var(--titulo); text-align: center; text-wrap: balance;
+  padding: .6em 1em .7em; border-radius: .4em; box-shadow: 0 0 0 calc(var(--u) * .8) var(--noche), 0 calc(var(--u) * 2) calc(var(--u) * 6) #000a; animation: entrar .25s ease-out;
+}
+@keyframes entrar { from { transform: scale(.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sin-equipo .equipo, #falta-equipo { animation: none; } }

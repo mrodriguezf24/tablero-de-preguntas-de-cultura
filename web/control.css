@@ -29,3 +29,5 @@ label { display: grid; gap: 5px; font-weight: 600; color: #e3bfe6; } label input
 .activo { background: var(--cempa) !important; color: var(--noche); }
 details { background: #1b051e; border-radius: 12px; padding: 14px; } summary { font-weight: 700; } details[open] summary { margin-bottom: 12px; } details > div { margin-top: 10px; }
 #desconectado { position: sticky; top: 0; z-index: 5; background: var(--rojo); color: #fff; text-align: center; font-weight: 700; padding: 10px; }
+.bloqueada { opacity: .4; }
+.equipo.elegir { border-color: var(--cempa); border-style: dashed; }

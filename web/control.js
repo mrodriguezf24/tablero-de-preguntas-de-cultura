@@ -47,9 +47,9 @@ function escenaCategorias(e) {
 }
 
 function escenaJuego(e) {
-  const p = e.pregunta, fin = p.ganador !== null;
+  const p = e.pregunta, fin = p.ganador !== null, sinEquipo = p.turno === null && !fin;
   const equipos = fila(...e.equipos.map((q, i) => {
-    const b = manda("", "equipo" + (p.turno === i && !fin ? " turno" : ""), "turno", { equipo: i });
+    const b = manda("", "equipo" + (p.turno === i && !fin ? " turno" : sinEquipo ? " elegir" : ""), "turno", { equipo: i });
     b.append(crear("span", "", q.nombre), crear("b", "", q.puntos));
     if (fin) { b.disabled = true; b.dataset.fijo = "1"; b.style.opacity = 1; }
     return b;
@@ -59,9 +59,9 @@ function escenaJuego(e) {
   const nombre = (i) => e.equipos[i].nombre;
   const mensaje = crear("div", "mensaje", fin ? `${p.pozo * p.mult} puntos para ${nombre(p.ganador)}. Puedes destapar lo que faltó.`
     : p.robo ? `${nombre(p.turno)} intenta robar: destapa su respuesta o marca tache.`
-    : p.turno === null ? "Toca el equipo que va a jugar." : `Juega ${nombre(p.turno)}. Taches: ${p.taches} de 3.`);
+    : sinEquipo ? "Primero selecciona el equipo que va a jugar." : `Juega ${nombre(p.turno)}. Taches: ${p.taches} de 3.`);
   const respuestas = p.respuestas.map((r, i) => {
-    const b = manda("", "respuesta" + (r.abierta ? " abierta" : ""), "abrir", { i });
+    const b = manda("", "respuesta" + (r.abierta ? " abierta" : sinEquipo ? " bloqueada" : ""), "abrir", { i });
     b.append(crear("i", "", r.abierta ? "✓" : i + 1), crear("span", "", r.texto), crear("em", "", r.puntos));
     if (r.abierta) { b.disabled = true; b.dataset.fijo = "1"; }
     return b;
@@ -84,7 +84,7 @@ function escenaJuego(e) {
   const deshacer = manda("Deshacer", "", "deshacer");
   if (!e.puede_deshacer) { deshacer.disabled = true; deshacer.dataset.fijo = "1"; }
   const ultima = e.ronda === e.rondas;
-  const tache = manda("✕ Tache", "tache", "tache");
+  const tache = manda("✕ Tache", sinEquipo ? "tache bloqueada" : "tache", "tache");
   const sig = manda(ultima ? "Ver ganador" : "Siguiente", "", "siguiente");
   if (fin) { tache.disabled = true; tache.dataset.fijo = "1"; sig.className = "activo"; }
   dentro.append(deshacer, tache, sig);
@@ -100,9 +100,15 @@ function escenaFinal(e) {
 }
 
 let pendiente = false;
+let ultimoEvento = null;
 function pintar(e) {
   const cambioEscena = !estado || estado.fase !== e.fase || estado.ronda !== e.ronda;
   estado = e;
+  if (ultimoEvento !== null && e.evento.id !== ultimoEvento && e.evento.tipo === "falta_equipo") {
+    avisar("No se te olvide seleccionar equipo");
+    if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
+  }
+  ultimoEvento = e.evento.id;
   // No redibujar mientras alguien escribe el nombre de un equipo.
   if (document.activeElement && document.activeElement.tagName === "INPUT" && !cambioEscena) { pendiente = true; return; }
   pendiente = false;

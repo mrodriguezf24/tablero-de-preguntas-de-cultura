@@ -8,6 +8,7 @@ from pathlib import Path
 TODOS = "todos"
 TODOS_ADULTOS = "todos-18"  # la misma mezcla, con las categorías +18
 MAX_RESPUESTAS = 8
+INTENTOS_AVISO = 3  # toques sin equipo antes de recordar que hay que elegirlo
 
 
 def slug(texto):
@@ -67,6 +68,7 @@ class Juego:
         self.azar = azar or random.Random()
         self.usadas = set()
         self.historia = []
+        self.intentos = 0
         self.evento = {"id": 0, "tipo": None}
         self.musica = True
         self.e = self._inicial(["Equipo 1", "Equipo 2"])
@@ -126,6 +128,16 @@ class Juego:
             raise ValueError("No hay una pregunta en juego")
         return self.e["pregunta"]
 
+    def _falta_equipo(self, p):
+        """True si la jugada está bloqueada porque nadie eligió equipo."""
+        if p["turno"] is not None or p["ganador"] is not None:
+            return False
+        self.intentos += 1
+        if self.intentos >= INTENTOS_AVISO:
+            self.intentos = 0
+            self._suena("falta_equipo")
+        return True
+
     def do_menu(self, datos):
         self.e = self._inicial([q["nombre"] for q in self.e["equipos"]])
         self._suena("menu")
@@ -168,6 +180,7 @@ class Juego:
         self._suena("entrada")
 
     def _poner_ronda(self, n):
+        self.intentos = 0
         base, total = self.e["cola"][n - 1], self.e["rondas"]
         faltan = total - n
         self.e["ronda"] = n
@@ -194,6 +207,7 @@ class Juego:
         if p["ganador"] is not None:
             raise ValueError("La ronda ya terminó")
         p["turno"] = self._equipo(datos)
+        self.intentos = 0
         p["taches"], p["robo"] = 0, False
         self._suena("clic")
 
@@ -203,7 +217,7 @@ class Juego:
         if not isinstance(i, int) or not 0 <= i < len(p["respuestas"]):
             raise ValueError("Esa respuesta no existe")
         r = p["respuestas"][i]
-        if r["abierta"]:
+        if r["abierta"] or self._falta_equipo(p):
             return
         r["abierta"] = True
         p["visible"] = True
@@ -212,7 +226,7 @@ class Juego:
             return
         p["pozo"] += r["puntos"]
         completo = all(x["abierta"] for x in p["respuestas"])
-        if p["turno"] is not None and (p["robo"] or completo):
+        if p["robo"] or completo:
             self._ganar(p["turno"])
         else:
             self._suena("correcto")
@@ -221,9 +235,9 @@ class Juego:
         p = self._pregunta()
         if p["ganador"] is not None:
             raise ValueError("La ronda ya terminó")
-        if p["turno"] is None:  # duelo inicial: la tache no se acumula
-            self._suena("tache1")
-        elif p["robo"]:  # falló el robo: gana el equipo original
+        if self._falta_equipo(p):
+            return
+        if p["robo"]:  # falló el robo: gana el equipo original
             self._ganar(1 - p["turno"], "tache_robo")
         else:
             p["taches"] += 1
