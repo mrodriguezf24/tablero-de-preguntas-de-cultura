@@ -134,3 +134,4 @@ kbd, #ayuda dt { font: 800 1em var(--texto); background: var(--noche); color: va
 }
 @keyframes entrar { from { transform: scale(.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sin-equipo .equipo, #falta-equipo { animation: none; } }
+.ronda-abierta [data-accion="siguiente"] { cursor: not-allowed; opacity: .4; }

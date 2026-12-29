@@ -17,7 +17,8 @@ Para usar el celular, conéctalo a la misma red Wi-Fi y escanea el QR del menú.
 2. Muestra la pregunta y selecciona el equipo que contestó primero. Mientras no haya equipo, las respuestas y las taches están bloqueadas; al tercer intento aparece un recordatorio.
 3. Destapa las respuestas correctas y marca las taches.
 4. Con tres taches, el otro equipo puede robar los puntos con una respuesta.
-5. La penúltima ronda vale doble y la última triple. Se puede cambiar desde el celular.
+5. **Siguiente** se desbloquea al terminar la ronda: con todas las respuestas destapadas o después del robo. Para saltarte una pregunta, usa "Dar los puntos en juego a" en "Más opciones" del celular.
+6. La penúltima ronda vale doble y la última triple. Se puede cambiar desde el celular.
 
 **Deshacer** corrige cualquier toque equivocado.
 

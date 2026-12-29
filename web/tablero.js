@@ -151,6 +151,7 @@ function pintarJuego(e) {
   const p = e.pregunta;
   const sinEquipo = p.turno === null && p.ganador === null;
   $("#juego").classList.toggle("sin-equipo", sinEquipo);
+  $("#juego").classList.toggle("ronda-abierta", p.ganador === null);
   if (!sinEquipo) $("#falta-equipo").hidden = true;
   document.querySelectorAll(".equipo").forEach((b, i) => {
     b.classList.toggle("turno", p.turno === i && p.ganador === null);

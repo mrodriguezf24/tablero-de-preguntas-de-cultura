@@ -85,7 +85,7 @@ function escenaJuego(e) {
   if (!e.puede_deshacer) { deshacer.disabled = true; deshacer.dataset.fijo = "1"; }
   const ultima = e.ronda === e.rondas;
   const tache = manda("✕ Tache", sinEquipo ? "tache bloqueada" : "tache", "tache");
-  const sig = manda(ultima ? "Ver ganador" : "Siguiente", "", "siguiente");
+  const sig = manda(ultima ? "Ver ganador" : "Siguiente", fin ? "" : "bloqueada", "siguiente");
   if (fin) { tache.disabled = true; tache.dataset.fijo = "1"; sig.className = "activo"; }
   dentro.append(deshacer, tache, sig);
   barra.append(dentro);

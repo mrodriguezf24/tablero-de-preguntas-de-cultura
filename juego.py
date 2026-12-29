@@ -268,7 +268,8 @@ class Juego:
         self._suena("clic")
 
     def do_siguiente(self, datos):
-        self._pregunta()
+        if self._pregunta()["ganador"] is None:
+            raise ValueError("Primero termina la ronda: destapa todas las respuestas o juega el robo")
         if self.e["ronda"] >= self.e["rondas"]:
             self.do_terminar(datos)
         else:

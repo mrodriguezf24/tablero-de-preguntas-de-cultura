@@ -66,16 +66,38 @@ class Reglas(unittest.TestCase):
         self.assertEqual(self.j.e["pregunta"]["pozo"], 40)
 
     def test_cada_ronda_pide_equipo(self):
-        self.a("turno", equipo=0); self.a("siguiente"); self.a("abrir", i=0)
+        self.a("asignar", equipo=0); self.a("siguiente"); self.a("abrir", i=0)
         self.assertEqual(self.j.e["pregunta"]["pozo"], 0)
 
     def test_doble_y_triple(self):
         self.assertEqual(self.j.e["pregunta"]["mult"], 1)
-        self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 2)
-        self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 3)
+        self.a("asignar", equipo=0); self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 2)
+        self.a("asignar", equipo=0); self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 3)
         self.a("turno", equipo=1); self.a("abrir", i=0); self.a("abrir", i=1)
         self.assertEqual(self.puntos(), [0, 51])
         self.a("siguiente"); self.assertEqual(self.j.e["fase"], "final")
+
+    def test_siguiente_espera_el_final_de_la_ronda(self):
+        def bloqueado():
+            with self.assertRaises(ValueError):
+                self.a("siguiente")
+            self.assertEqual(self.j.e["ronda"], 1)
+        bloqueado()
+        self.a("turno", equipo=0); self.a("abrir", i=0)
+        bloqueado()
+        for _ in range(3):
+            self.a("tache")
+        bloqueado()  # falta jugar el robo
+        self.a("tache")
+        self.a("siguiente")
+        self.assertEqual(self.j.e["ronda"], 2)
+
+    def test_siguiente_con_todas_destapadas(self):
+        self.a("turno", equipo=0)
+        for i in range(3):
+            self.a("abrir", i=i)
+        self.a("siguiente")
+        self.assertEqual(self.j.e["ronda"], 2)
 
     def test_acciones_invalidas(self):
         for tipo, d in (("nada", {}), ("abrir", {"i": 99}), ("abrir", {}), ("turno", {"equipo": 7}), (None, {})):
