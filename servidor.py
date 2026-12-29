@@ -15,21 +15,38 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import compartir
 from juego import Juego, cargar_categorias, leer_categoria
 from mando import Mando
 
 RAIZ = Path(__file__).resolve().parent
 WEB, SONIDOS, PREGUNTAS = RAIZ / "web", RAIZ / "sonidos", RAIZ / "preguntas"
-CLAVE = secrets.token_urlsafe(9)
+ARCHIVO_CLAVE = RAIZ / "datos" / "clave.txt"
+CLAVE = ""
+ESPECTADOR = "espectador"
+MAX_ESPECTADORES = 80
 PAGINAS = {"/": "tablero.html", "/control": "control.html", "/preguntas": "preguntas.html"}
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("text/javascript", ".js")
 
 candado = threading.RLock()
-clientes = {}  # cola -> id del celular, o None si es el tablero
+clientes = {}  # cola -> id del celular, None si es el tablero, o ESPECTADOR
+enlace_publico = None  # https://… mientras Tailscale comparte el juego
 mando = Mando()
 juego = None
 PUERTO = 0
+
+
+def leer_clave():
+    """La clave se conserva entre partidas para que tus enlaces sigan sirviendo."""
+    if ARCHIVO_CLAVE.is_file():
+        clave = ARCHIVO_CLAVE.read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[\w-]{12,}", clave, re.ASCII):
+            return clave
+    clave = secrets.token_urlsafe(12)
+    ARCHIVO_CLAVE.parent.mkdir(exist_ok=True)
+    ARCHIVO_CLAVE.write_text(clave + "\n", encoding="utf-8")
+    return clave
 
 
 def direcciones():
@@ -51,14 +68,32 @@ def direcciones():
 def estado():
     e = juego.publico()
     e["celular"] = mando.activo
+    e["compartido"] = enlace_publico is not None
     return json.dumps(e, ensure_ascii=False)
 
 
 def difundir():
     with candado:
         texto = estado()
+        espectador = json.dumps(juego.para_espectador(), ensure_ascii=False)
         for cola, celular in list(clientes.items()):
-            cola.put(texto if celular in (None, mando.id) else json.dumps({"sin_control": True}))
+            if celular == ESPECTADOR:
+                cola.put(espectador)
+            else:
+                cola.put(texto if celular in (None, mando.id) else json.dumps({"sin_control": True}))
+
+
+def publicar(enlace):
+    """Lo llama compartir.py cuando el enlace de Tailscale empieza o deja de funcionar."""
+    global enlace_publico
+    with candado:
+        enlace_publico = enlace
+        difundir()
+    if enlace:
+        print("\n  ¡Compartido! Funciona desde cualquier lado mientras esta ventana siga abierta.")
+        print("  Para que otros vean el tablero:  %s" % enlace)
+        print("  Solo para ti (controla todo):    %s/#%s" % (enlace, CLAVE))
+        print("  Si es la primera vez, el enlace puede tardar unos 10 minutos en abrir.\n", flush=True)
 
 
 def vigilar():
@@ -72,6 +107,8 @@ def vigilar():
 
 class Peticion(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    timeout = 30
+    remoto = False
 
     def log_message(self, *a):
         pass
@@ -79,6 +116,8 @@ class Peticion(BaseHTTPRequestHandler):
     # ---------- permisos ----------
     def _es_local(self):
         """El tablero corre en esta misma computadora; ahí no hace falta la clave."""
+        if self.remoto:
+            return False
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
         return self.client_address[0] == "127.0.0.1" and host in ("localhost", "127.0.0.1")
 
@@ -95,6 +134,7 @@ class Peticion(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(cuerpo)))
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         self.wfile.write(cuerpo)
 
@@ -119,13 +159,24 @@ class Peticion(BaseHTTPRequestHandler):
                     if (carpeta / (m.group(1) + ext)).is_file():
                         return self._archivo(carpeta / (m.group(1) + ext))
             return self._enviar(404, {"error": "No existe"})
+        if ruta == "/api/eventos":
+            celular = consulta.get("control", [None])[0]
+            if self._autorizado(consulta):
+                return self._eventos(celular)
+            if celular is None:
+                return self._eventos(ESPECTADOR)
         if ruta.startswith("/api/"):
             if not self._autorizado(consulta):
                 return self._enviar(403, {"error": "Escanea de nuevo el código QR del tablero"})
-            if ruta == "/api/eventos":
-                return self._eventos(consulta.get("control", [None])[0])
-            if ruta == "/api/enlaces" and self._es_local():
-                return self._enviar(200, ["http://%s:%d/control#%s" % (ip, PUERTO, CLAVE) for ip in direcciones()])
+            if ruta == "/api/enlaces":
+                bases = ["http://%s:%d" % (ip, PUERTO) for ip in direcciones()]
+                if enlace_publico:
+                    bases.insert(0, enlace_publico)
+                return self._enviar(200, {
+                    "control": ["%s/control#%s" % (b, CLAVE) for b in bases],
+                    "ver": enlace_publico,
+                    "anfitrion": enlace_publico and "%s/#%s" % (enlace_publico, CLAVE),
+                })
             if ruta == "/api/preguntas":
                 with candado:
                     archivos = [{"id": c["id"], "nombre": c["nombre"],
@@ -135,8 +186,8 @@ class Peticion(BaseHTTPRequestHandler):
         self._enviar(404, {"error": "No existe"})
 
     def _eventos(self, celular):
-        if celular is None and not self._es_local():
-            return self._enviar(403, {"error": "Escanea de nuevo el código QR del tablero"})
+        if celular == ESPECTADOR and list(clientes.values()).count(ESPECTADOR) >= MAX_ESPECTADORES:
+            return self._enviar(503, {"error": "Hay demasiadas personas viendo el tablero"})
         cola = queue.Queue()
         self.close_connection = True
         self.send_response(200)
@@ -189,10 +240,10 @@ class Peticion(BaseHTTPRequestHandler):
                         return self._enviar(409, {"error": "Este celular ya no tiene el control"})
                     if antes:
                         return self._enviar(200, {"ok": True})
-                elif url.path == "/api/soltar" and self._es_local():
+                elif url.path == "/api/soltar":
                     mando.soltar()
                 elif url.path == "/api/accion":
-                    if celular or not self._es_local():
+                    if celular:
                         if not mando.tomar(celular):
                             return self._enviar(409, {"error": "Este celular ya no tiene el control"})
                     elif mando.activo:
@@ -216,6 +267,13 @@ class Peticion(BaseHTTPRequestHandler):
         juego.categorias, _ = cargar_categorias(PREGUNTAS)
 
 
+class PeticionRemota(Peticion):
+    """Lo que llega por Tailscale. Tiene su propio puerto porque también parece venir
+    de esta computadora y no debe recibir los permisos del tablero local."""
+
+    remoto = True
+
+
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
     # En Windows, reutilizar la dirección dejaría abrir dos tableros en el mismo puerto.
@@ -223,11 +281,13 @@ class Servidor(ThreadingHTTPServer):
 
 
 def main():
-    global juego, PUERTO
+    global juego, PUERTO, CLAVE
     ap = argparse.ArgumentParser(description="Tablero 100 Mexicanos Dijeron")
     ap.add_argument("--puerto", type=int, default=8100)
     ap.add_argument("--sin-navegador", action="store_true")
+    ap.add_argument("--compartir", action="store_true", help="abre un enlace público con Tailscale")
     op = ap.parse_args()
+    CLAVE = leer_clave()
     categorias, errores = cargar_categorias(PREGUNTAS)
     for e in errores:
         print("  Aviso, categoría omitida ->", e)
@@ -245,12 +305,18 @@ def main():
     print("\n  Tablero listo:  http://localhost:%d" % PUERTO)
     print("  Celular: escanea el QR del menú (misma red Wi-Fi).")
     print("  Para cerrar: Ctrl+C o cierra esta ventana.\n", flush=True)
+    if op.compartir:
+        remoto = Servidor(("127.0.0.1", 0), PeticionRemota)
+        threading.Thread(target=remoto.serve_forever, daemon=True).start()
+        threading.Thread(target=compartir.compartir, args=(remoto.server_address[1], publicar), daemon=True).start()
     if not op.sin_navegador:
         threading.Timer(0.6, webbrowser.open, ["http://localhost:%d" % PUERTO]).start()
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        compartir.detener()
 
 
 if __name__ == "__main__":

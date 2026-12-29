@@ -11,6 +11,19 @@ Solo necesita Python 3.8 o más nuevo. No hay que instalar nada más y funciona 
 
 Para usar el celular, conéctalo a la misma red Wi-Fi y escanea el QR del menú. Si Windows pregunta por el firewall, permite el acceso en redes privadas.
 
+## Compartirlo desde cualquier lado
+
+Doble clic en `arranca servidor/Arranca servidor.bat`. Abre el juego y, con [Tailscale](https://tailscale.com/download), también un enlace que funciona en internet. Tu computadora es el servidor: el enlace sirve mientras esté prendida y esa ventana siga abierta.
+
+La primera vez: instala Tailscale, inicia sesión y abre el archivo. Si Tailscale pide activar Funnel, abre el enlace que muestra la ventana y acepta.
+
+En el menú, **Compartir** copia dos enlaces:
+
+- **Para ver:** cualquiera ve el tablero, sin controlar nada ni ver respuestas tapadas.
+- **De control:** es solo tuyo. Quien lo tenga controla el juego y edita las preguntas. El QR del menú también da el control.
+
+Los enlaces no cambian entre partidas. Si el de control se te escapa, borra `datos/clave.txt` y vuelve a abrir el servidor: se crea otro y el anterior deja de servir.
+
 ## Cómo se juega
 
 1. Elige una categoría, o **Todos los temas** para revolver preguntas de todas.
@@ -51,7 +64,7 @@ La música y los efectos son originales y se generan con `herramientas/generar_s
 
 ## Archivos
 
-- `juego.py`: reglas. `servidor.py`: servidor local. `web/`: pantallas.
+- `juego.py`: reglas. `servidor.py`: servidor local. `compartir.py`: enlace con Tailscale. `web/`: pantallas.
 - Pruebas: `python -m unittest discover pruebas`
 
 ## Créditos

@@ -3,6 +3,7 @@ import copy
 import random
 import re
 import unicodedata
+import uuid
 from pathlib import Path
 
 TODOS = "todos"
@@ -97,6 +98,19 @@ class Juego:
         ]
         return e
 
+    def para_espectador(self):
+        """Lo mismo, pero sin lo que todavía está tapado en el tablero."""
+        e = self.publico()
+        p = e["pregunta"]
+        if p:
+            e["pregunta"] = dict(
+                p,
+                texto=p["texto"] if p["visible"] else "",
+                respuestas=[r if r["abierta"] else {"abierta": False} for r in p["respuestas"]],
+            )
+        e["espectador"] = True
+        return e
+
     # ---------- acciones ----------
     def accion(self, tipo, datos):
         metodo = getattr(self, "do_" + tipo, None) if isinstance(tipo, str) else None
@@ -185,6 +199,7 @@ class Juego:
         faltan = total - n
         self.e["ronda"] = n
         self.e["pregunta"] = {
+            "id": uuid.uuid4().hex,
             "texto": base["texto"],
             "tema": base["tema"],
             "visible": False,

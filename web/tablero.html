@@ -16,12 +16,13 @@
   <div class="portada">
     <h1><span class="cien">100</span><span>Mexicanos</span><span>Dijeron</span></h1>
     <button class="grande manual" id="empezar">Iniciar partida</button>
-    <p class="visual aviso-celular">Inicia la partida desde el celular</p>
+    <p class="visual aviso-celular" id="aviso-celular"></p>
     <nav class="manual">
       <button data-accion="musica" id="btn-musica"></button>
       <button id="pantalla">Pantalla completa</button>
       <a href="/preguntas">Preguntas</a>
       <button id="ver-ayuda">Teclas (H)</button>
+      <button id="ver-compartir" hidden>Compartir</button>
     </nav>
   </div>
   <aside class="boleto visual conectado">
@@ -67,7 +68,17 @@
 
 <div id="equis" aria-hidden="true"></div>
 <div id="falta-equipo" role="alert" hidden>No se te olvide seleccionar equipo</div>
-<div id="ayuda" hidden>
+<div id="compartir" class="capa" hidden>
+  <div class="boleto">
+    <h2>Compartir el juego</h2>
+    <p><b>Para que otros lo vean.</b> No pueden tocar nada ni ver las respuestas tapadas.</p>
+    <button class="copiar" id="copiar-ver">Copiar enlace para ver</button>
+    <p><b>Solo para ti.</b> Quien tenga este enlace controla el juego y edita las preguntas.</p>
+    <button class="copiar privado" id="copiar-anfitrion">Copiar enlace de control</button>
+    <button id="cerrar-compartir">Cerrar</button>
+  </div>
+</div>
+<div id="ayuda" class="capa" hidden>
   <div class="boleto"><h2>Conectar un celular</h2><div id="qr-ayuda"></div></div>
   <dl>
     <dt>1 a 8</dt><dd>Destapar respuesta</dd><dt>X</dt><dd>Tache</dd><dt>← →</dt><dd>Elegir equipo</dd><dt>P</dt><dd>Mostrar pregunta</dd>

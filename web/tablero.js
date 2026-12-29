@@ -93,9 +93,11 @@ const poner = (s, t) => { $(s).textContent = t; };
 function pintar(e) {
   const antes = estado;
   estado = e;
-  document.body.classList.toggle("con-celular", e.celular);
-  if (e.celular) ayuda(false);
-  if (antes && antes.celular !== e.celular) {
+  document.body.classList.toggle("solo-ver", e.celular || !!e.espectador);
+  document.body.classList.toggle("espectador", !!e.espectador);
+  if (e.celular) { ayuda(false); $("#compartir").hidden = true; }
+  if (!e.espectador && (!antes || antes.compartido !== e.compartido)) cargarEnlaces();
+  if (antes && !e.espectador && antes.celular !== e.celular) {
     avisar(e.celular ? "Celular conectado: ahora él tiene el control" : "Sin celular: sigue con el teclado. H muestra las teclas y el QR");
   }
   // El foco no debe quedarse en un botón de la pantalla anterior.
@@ -116,9 +118,10 @@ function pintar(e) {
 }
 
 function pintarMenu(e) {
+  poner("#aviso-celular", e.espectador ? "La partida está por empezar" : "Inicia la partida desde el celular");
   poner("#btn-musica", e.musica ? "Música: sí" : "Música: no");
   const q = $("#qr-estado");
-  q.textContent = enlaces.length ? "Escanéalo con la cámara. El celular debe estar en la misma red Wi-Fi." : "Conecta esta computadora a una red Wi-Fi para usar el celular.";
+  q.textContent = enlaces.length ? (enlaces[red].startsWith("https") ? "Escanéalo con la cámara. Funciona con cualquier internet." : "Escanéalo con la cámara. El celular debe estar en la misma red Wi-Fi.") : "Conecta esta computadora a una red Wi-Fi para usar el celular.";
 }
 
 function pintarCategorias(e) {
@@ -129,7 +132,7 @@ function pintarCategorias(e) {
     b.onclick = () => accion("iniciar", { categoria: c.id, rondas: Number($("#rondas").value) });
     return b;
   }));
-  if (!e.celular) $("#lista-categorias button").focus();
+  if (!document.body.classList.contains("solo-ver")) $("#lista-categorias button").focus();
 }
 
 function contar(nodo, hasta) {
@@ -162,11 +165,10 @@ function pintarJuego(e) {
   poner("#mult", { 1: "Sencilla", 2: "Doble ×2", 3: "Triple ×3" }[p.mult]);
   contar($("#pozo"), p.pozo);
   $("#pregunta").className = p.visible ? "" : "oculta";
-  poner("#pregunta", p.visible ? p.texto : `${p.tema}. Toca aquí para mostrar la pregunta`);
+  poner("#pregunta", p.visible ? p.texto : document.body.classList.contains("solo-ver") ? p.tema : `${p.tema}. Toca aquí para mostrar la pregunta`);
 
-  const id = `${e.ronda}|${p.texto}`;
-  if (id !== idTablero || !$("#tablero").children.length) {
-    idTablero = id;
+  if (p.id !== idTablero || !$("#tablero").children.length) {
+    idTablero = p.id;
     const n = p.respuestas.length;
     $("#tablero").style.setProperty("--filas", n > 5 ? Math.ceil(n / 2) : n);
     $("#tablero").replaceChildren(...p.respuestas.map((_, i) => {
@@ -271,11 +273,13 @@ addEventListener("keydown", (ev) => {
   if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || !estado) return;
   const t = ev.key.toLowerCase();
   if (t === "f") return pantallaCompleta();
+  if (estado.espectador) return;
   if (conCelular()) {
     if (t === "c") pedir("/api/soltar", {}).then(() => avisar("Ahora controlas con el teclado"));
     else if (t.length === 1 || t === "enter" || t.startsWith("arrow")) avisar("El celular tiene el control. Tecla C para usar el teclado");
     return;
   }
+  if (!$("#compartir").hidden) { if (t === "escape") $("#compartir").hidden = true; return; }
   if (t === "h") return ayuda();
   if (!$("#ayuda").hidden) return t === "escape" && ayuda(false);
   if (t === "m") return accion("musica");
@@ -288,6 +292,25 @@ addEventListener("keydown", (ev) => {
   if (f) f();
 });
 
-pedir("/api/enlaces").then((l) => { enlaces = l; pintarQR(); if (estado && estado.fase === "menu") pintarMenu(estado); }).catch(() => {});
+// ---------- compartir ----------
+let compartidos = {};
+function cargarEnlaces() {
+  pedir("/api/enlaces").then((l) => {
+    enlaces = l.control;
+    compartidos = l;
+    red = 0;
+    pintarQR();
+    $("#ver-compartir").hidden = !l.ver;
+    if (estado && estado.fase === "menu") pintarMenu(estado);
+  }).catch(() => {});
+}
+const copiar = (texto) => navigator.clipboard.writeText(texto).then(() => avisar("Enlace copiado"), () => avisar("No se pudo copiar. Está en la ventana negra del servidor"));
+$("#ver-compartir").onclick = () => { $("#compartir").hidden = false; };
+$("#cerrar-compartir").onclick = () => { $("#compartir").hidden = true; };
+$("#copiar-ver").onclick = () => copiar(compartidos.ver);
+$("#copiar-anfitrion").onclick = () => copiar(compartidos.anfitrion);
+
+// La clave no debe quedar a la vista en la barra de direcciones si se proyecta el tablero.
+if (location.hash) history.replaceState(null, "", location.pathname);
 cargarSonidos();
 conectar(pintar, (ok) => ok || avisar("Se perdió la conexión con el servidor"));
