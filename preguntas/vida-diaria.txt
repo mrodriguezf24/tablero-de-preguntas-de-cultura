@@ -1,0 +1,85 @@
+# Vida diaria
+
+Menciona lo primero que haces al despertar
+- Ver el celular = 41
+- Ir al baño = 26
+- Apagar la alarma = 15
+- Estirarte = 9
+- Tomar agua = 6
+
+Menciona algo que buscas por toda la casa
+- Las llaves = 35
+- El celular = 27
+- El control de la tele = 17
+- Los lentes = 12
+- El otro calcetín = 7
+
+Menciona un pendiente que siempre dejas para mañana
+- Hacer ejercicio = 30
+- Lavar la ropa = 24
+- Limpiar la casa = 20
+- Ir al dentista = 14
+- Pagar los recibos = 9
+
+Menciona algo que haces cuando se va el internet
+- Reiniciar el módem = 36
+- Usar los datos = 23
+- Dormir = 16
+- Limpiar = 13
+- Platicar con la familia = 8
+
+Menciona algo que cargas siempre en la bolsa o mochila
+- La cartera = 32
+- El celular = 26
+- Las llaves = 18
+- Gel antibacterial = 12
+- Chicles = 8
+
+Menciona algo que compras en la tienda de la esquina
+- Refresco = 34
+- Papitas = 23
+- Leche = 17
+- Huevo = 13
+- Pan = 9
+
+Menciona algo que te pone de malas en la calle
+- El tráfico = 37
+- Los baches = 22
+- La gente lenta = 16
+- El calor = 13
+- El claxon = 9
+
+Menciona algo que haces mientras te bañas
+- Cantar = 42
+- Pensar en la vida = 25
+- Lavarte los dientes = 14
+- Discutir solo = 11
+- Oír música = 6
+
+Menciona un ruido que no te deja dormir
+- Los perros = 28
+- La fiesta del vecino = 26
+- Un mosquito = 21
+- Los ronquidos = 14
+- Los coches = 8
+
+Menciona algo que se escucha pasar por tu calle
+- El gas = 29
+- El fierro viejo = 27
+- Los tamales = 20
+- El camote = 13
+- La basura = 9
+
+Menciona algo que haces cuando no quieres contestar una llamada
+- Dejar que suene = 37
+- Colgar = 22
+- Mandar un mensaje = 18
+- Poner silencio = 13
+- Decir que estabas ocupado = 8
+
+Menciona algo que todos tienen en su cajón de triques
+- Pilas = 28
+- Cables = 25
+- Plumas que no pintan = 18
+- Recibos viejos = 15
+- Llaves de quién sabe qué = 10

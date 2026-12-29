@@ -87,7 +87,17 @@ class Preguntas(unittest.TestCase):
             vistas += [p["texto"] for p in j.e["cola"]]
             temas |= {p["tema"] for p in j.e["cola"]}
         self.assertEqual(len(set(vistas)), 40)
-        self.assertEqual(len(temas), len(cats))
+        self.assertEqual(temas, {c["nombre"] for c in cats.values() if not c["adultos"]})
+
+    def test_adultos_solo_si_se_elige(self):
+        cats, _ = cargar_categorias(RAIZ / "preguntas")
+        adultos = [c for c in cats.values() if c["adultos"]]
+        self.assertEqual(len(adultos), 1)
+        j = Juego(cats, random.Random(5))
+        j.accion("iniciar", {"categoria": "todos", "rondas": 999})
+        self.assertNotIn(adultos[0]["nombre"], {p["tema"] for p in j.e["cola"]})
+        j.accion("iniciar", {"categoria": adultos[0]["id"], "rondas": 5})
+        self.assertEqual({p["tema"] for p in j.e["cola"]}, {adultos[0]["nombre"]})
 
     def test_formato_malo(self):
         for t in ("", "# X", "Pregunta\n- a = 1\n- b = 2", "# X\nP\n- a", "# X\nP\n- a = 3", "# Todos\nP\n- a = 1\n- b = 1"):

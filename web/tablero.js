@@ -107,11 +107,11 @@ function pintarMenu(e) {
 }
 
 function pintarCategorias(e) {
-  const total = e.categorias.reduce((s, c) => s + c.total, 0);
+  const total = e.categorias.reduce((s, c) => s + (c.adultos ? 0 : c.total), 0);
   const todas = [{ id: "todos", nombre: "Todos los temas", total }, ...e.categorias];
   $("#lista-categorias").replaceChildren(...todas.map((c) => {
     const b = crear("button", c.id === "todos" ? "todos" : "");
-    b.append(crear("b", "", c.nombre), crear("span", "", c.id === "todos" ? `${c.total} preguntas revueltas al azar` : `${c.total} preguntas`));
+    b.append(crear("b", "", c.nombre), crear("span", "", c.id === "todos" ? `${c.total} preguntas revueltas al azar` : `${c.total} preguntas${c.adultos ? ", aparte" : ""}`));
     b.onclick = () => accion("iniciar", { categoria: c.id, rondas: Number($("#rondas").value) });
     return b;
   }));

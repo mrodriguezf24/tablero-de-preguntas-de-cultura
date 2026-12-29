@@ -56,3 +56,31 @@ Menciona algo que la familia guarda "por si se ofrece"
 - Cajas de cartón = 14
 - Cables viejos = 12
 - Moños de regalo = 7
+
+Menciona un regalo típico del Día de las Madres
+- Flores = 33
+- Una licuadora = 22
+- Perfume = 17
+- Una comida = 15
+- Ropa = 9
+
+Menciona algo que mandan en el grupo familiar
+- Buenos días con flores = 36
+- Cadenas = 23
+- Fotos = 16
+- Chistes = 13
+- Oraciones = 9
+
+Menciona algo que heredas de tus hermanos mayores
+- La ropa = 46
+- Los juguetes = 19
+- Los libros = 13
+- Los regaños = 11
+- La bicicleta = 7
+
+Menciona algo que una suegra critica
+- La comida = 33
+- La limpieza = 25
+- Cómo crías a los hijos = 20
+- La ropa = 12
+- El trabajo = 7

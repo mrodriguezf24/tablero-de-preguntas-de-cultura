@@ -56,3 +56,31 @@ Menciona algo que piden de último minuto para la escuela
 - Un disfraz = 17
 - Material reciclado = 11
 - Dinero = 8
+
+Menciona algo que llevas en la mochila
+- Cuadernos = 34
+- Lápices = 23
+- El lonche = 18
+- Libros = 14
+- Colores = 7
+
+Menciona un lugar para una excursión escolar
+- El museo = 32
+- El zoológico = 28
+- Un parque de diversiones = 17
+- Las pirámides = 13
+- Una fábrica = 7
+
+Menciona algo que hacen los niños para no dormirse
+- Pedir agua = 33
+- Pedir un cuento = 23
+- Ir al baño = 18
+- Llorar = 13
+- Decir que hay un monstruo = 9
+
+Menciona algo por lo que te mandaban a la dirección
+- Pelear = 35
+- Platicar = 22
+- No llevar la tarea = 16
+- Copiar = 14
+- Decir groserías = 10

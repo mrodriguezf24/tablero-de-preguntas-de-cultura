@@ -44,7 +44,8 @@ def leer_categoria(texto):
         if not 2 <= total <= MAX_RESPUESTAS:
             raise ValueError("«%s» debe tener de 2 a %d respuestas (tiene %d)" % (p["texto"], MAX_RESPUESTAS, total))
         p["respuestas"].sort(key=lambda r: -r["puntos"])
-    return {"id": slug(nombre), "nombre": nombre, "preguntas": preguntas}
+    # Las categorías con «+18» en el nombre solo salen si alguien las elige.
+    return {"id": slug(nombre), "nombre": nombre, "adultos": "+18" in nombre, "preguntas": preguntas}
 
 
 def cargar_categorias(carpeta):
@@ -88,7 +89,7 @@ class Juego:
         e["musica"] = self.musica
         e["puede_deshacer"] = bool(self.historia)
         e["categorias"] = [
-            {"id": c["id"], "nombre": c["nombre"], "total": len(c["preguntas"])}
+            {"id": c["id"], "nombre": c["nombre"], "total": len(c["preguntas"]), "adultos": c["adultos"]}
             for c in self.categorias.values()
         ]
         return e
@@ -136,7 +137,7 @@ class Juego:
         cat, rondas = datos["categoria"], int(datos.get("rondas", 5))
         if cat != TODOS and cat not in self.categorias:
             raise ValueError("Esa categoría no existe")
-        ids = list(self.categorias) if cat == TODOS else [cat]
+        ids = [c for c, d in self.categorias.items() if not d["adultos"]] if cat == TODOS else [cat]
         todas = [(c, i) for c in ids for i in range(len(self.categorias[c]["preguntas"]))]
         if not todas:
             raise ValueError("No hay preguntas")

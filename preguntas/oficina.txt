@@ -55,3 +55,31 @@ Menciona algo que pasa en la fiesta de fin de año del trabajo
 - La rifa = 18
 - El jefe baila = 14
 - Nace un romance = 8
+
+Menciona algo que no debes decir en una entrevista de trabajo
+- ¿Cuánto pagan? = 31
+- Hablar mal de tu exjefe = 27
+- Me urge el dinero = 18
+- Soy impuntual = 12
+- No sé = 8
+
+Menciona algo que pasa en una videollamada de trabajo
+- Se congela la imagen = 29
+- Hablan con el micrófono apagado = 28
+- Ladra el perro = 18
+- Alguien sale en pijama = 13
+- Pasa un familiar atrás = 8
+
+Menciona algo que harías si renunciaras hoy
+- Dormir = 28
+- Viajar = 26
+- Poner un negocio = 20
+- Decirle sus verdades al jefe = 15
+- Celebrar = 8
+
+Menciona algo que haces a escondidas en el trabajo
+- Ver redes sociales = 36
+- Comer = 22
+- Comprar en línea = 16
+- Dormir = 13
+- Buscar otro trabajo = 10

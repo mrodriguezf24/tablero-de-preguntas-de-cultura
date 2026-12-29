@@ -56,3 +56,31 @@ Menciona algo que se te quema cuando te distraes cocinando
 - Los frijoles = 17
 - La leche = 12
 - El pan = 6
+
+Menciona algo que le pones a la pizza
+- Cátsup = 27
+- Salsa picante = 25
+- Queso extra = 18
+- Piña = 15
+- Aderezo = 11
+
+Menciona un antojo de medianoche
+- Tacos = 34
+- Cereal = 21
+- Quesadillas = 18
+- Papitas = 14
+- Helado = 9
+
+Menciona algo que se come con las manos
+- Tacos = 33
+- Pizza = 22
+- Alitas = 17
+- Hamburguesa = 14
+- Mango con chile = 9
+
+Menciona algo que desayunas cuando tienes prisa
+- Un plátano = 26
+- Pan = 24
+- Café = 20
+- Cereal = 15
+- Una torta de tamal = 11

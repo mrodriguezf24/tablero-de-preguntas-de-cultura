@@ -1,0 +1,86 @@
+# Viajes y vacaciones
+
+Menciona algo que siempre se te olvida empacar
+- El cepillo de dientes = 32
+- El cargador = 28
+- Calzones o calcetines = 16
+- El bloqueador = 13
+- El traje de baño = 8
+
+Menciona un lugar de México para ir a la playa
+- Acapulco = 30
+- Cancún = 28
+- Puerto Vallarta = 16
+- Mazatlán = 13
+- Veracruz = 9
+
+Menciona algo que haces en un viaje largo por carretera
+- Dormir = 29
+- Oír música = 27
+- Comer papitas = 18
+- Parar al baño = 14
+- Preguntar cuánto falta = 9
+
+Menciona algo que llevas a la playa
+- Bloqueador = 30
+- Toalla = 24
+- Traje de baño = 19
+- Hielera = 14
+- Sombrilla = 9
+
+Menciona un recuerdito típico de vacaciones
+- Un llavero = 31
+- Un imán = 26
+- Una playera = 19
+- Dulces típicos = 14
+- Una taza = 7
+
+Menciona algo que te molesta en un avión
+- Un bebé llorando = 33
+- El poco espacio = 26
+- El retraso = 17
+- El que reclina el asiento = 13
+- Las turbulencias = 8
+
+Menciona algo que revisas al llegar a un hotel
+- La cama = 32
+- El baño = 25
+- El wifi = 19
+- La alberca = 12
+- La vista = 8
+
+Menciona algo que arruina unas vacaciones
+- La lluvia = 29
+- Enfermarse = 26
+- Quedarse sin dinero = 20
+- Pelearse = 13
+- Perder las maletas = 9
+
+Menciona un pueblo mágico de México
+- Tepoztlán = 27
+- Valle de Bravo = 22
+- Tequila = 19
+- Bacalar = 14
+- Real de Catorce = 9
+- Taxco = 6
+
+Menciona a alguien que nunca falta en un viaje en grupo
+- El que llega tarde = 30
+- El que toma todas las fotos = 24
+- El que organiza = 20
+- El que no trae dinero = 15
+- El que se marea = 8
+
+Menciona algo que haces el último día de vacaciones
+- Hacer maletas = 34
+- Comprar recuerdos = 25
+- Ir una última vez a la playa = 17
+- Contar cuánto dinero queda = 13
+- Llorar = 8
+
+Menciona un gasto que siempre sale más caro en vacaciones
+- La comida = 33
+- Los taxis = 22
+- Los recuerdos = 17
+- Los tours = 15
+- Las casetas = 10

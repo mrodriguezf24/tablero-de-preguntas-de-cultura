@@ -55,3 +55,31 @@ Menciona algo que contestan cuando preguntas "¿qué tienes?"
 - Estoy cansado = 13
 - Luego hablamos = 9
 - Hambre = 6
+
+Menciona algo que revisas en un perfil de citas
+- Las fotos = 44
+- La edad = 19
+- La descripción = 15
+- La distancia = 12
+- Los gustos = 7
+
+Menciona una mala señal en la primera cita
+- Está pegado al celular = 30
+- Habla de su ex = 28
+- Llega tarde = 17
+- Es grosero con el mesero = 14
+- Olvida la cartera = 8
+
+Menciona un pretexto para cancelar una cita
+- Me enfermé = 33
+- Salió algo del trabajo = 26
+- Un problema familiar = 18
+- No tengo dinero = 12
+- Me quedé dormido = 8
+
+Menciona algo que cambia después de casarse
+- El dinero = 26
+- El peso = 24
+- Las salidas con amigos = 20
+- El romance = 17
+- La libertad = 10

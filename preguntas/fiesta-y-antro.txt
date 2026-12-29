@@ -1,0 +1,85 @@
+# Fiesta y antro
+
+Menciona algo que no puede faltar en una fiesta en casa
+- Música = 33
+- Hielo = 24
+- Botana = 19
+- Refresco = 13
+- Vasos = 8
+
+Menciona un remedio para la cruda
+- Chilaquiles = 29
+- Suero = 23
+- Caldo de camarón = 18
+- Una cerveza = 15
+- Dormir = 11
+
+Menciona algo que dice alguien que ya tomó de más
+- Estoy bien = 34
+- Te quiero mucho = 28
+- La última y nos vamos = 18
+- Ya no vuelvo a tomar = 11
+- Vamos por tacos = 7
+
+Menciona una bebida que se pide en el antro
+- Cerveza = 33
+- Tequila = 23
+- Vodka = 16
+- Mezcal = 14
+- Paloma = 10
+
+Menciona algo que se pierde en una fiesta
+- El celular = 32
+- La dignidad = 24
+- Las llaves = 17
+- El suéter = 13
+- Un arete = 10
+
+Menciona un lugar al que vas después del antro
+- Los tacos = 48
+- Mi casa = 19
+- El after = 16
+- La tienda = 9
+- Un hotel = 5
+
+Menciona una canción que todos cantan en el karaoke
+- El rey = 25
+- La chona = 22
+- Amor eterno = 19
+- Si nos dejan = 13
+- Rata de dos patas = 12
+
+Menciona un motivo para irte temprano de una fiesta
+- Trabajo mañana = 33
+- Tengo sueño = 25
+- Está aburrida = 17
+- Llegó mi ex = 13
+- Ya no hay de comer = 8
+
+Menciona un juego para animar una fiesta
+- Botella = 30
+- Yo nunca nunca = 25
+- Lotería = 17
+- Cartas = 15
+- Karaoke = 10
+
+Menciona un disfraz clásico de Halloween
+- Bruja = 28
+- Catrina = 24
+- Vampiro = 18
+- Calabaza = 14
+- Fantasma = 11
+
+Menciona algo que hace el vecino cuando hay fiesta
+- Llamar a la policía = 35
+- Tocar la puerta = 24
+- Quejarse en el grupo = 18
+- Llegar a la fiesta = 13
+- Aguantarse = 7
+
+Menciona a alguien que hay en todas las fiestas
+- El que baila con todas = 26
+- El que se duerme = 23
+- El que llora = 20
+- El DJ no invitado = 16
+- El que llega sin nada = 12

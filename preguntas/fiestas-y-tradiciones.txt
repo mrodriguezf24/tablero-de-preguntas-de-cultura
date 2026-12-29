@@ -55,3 +55,31 @@ Menciona algo típico de una fiesta de quince años
 - Los chambelanes = 20
 - El pastel = 11
 - La última muñeca = 7
+
+Menciona algo que comes en la cena de Navidad
+- Romeritos = 25
+- Pavo = 24
+- Bacalao = 22
+- Pierna = 16
+- Ensalada de manzana = 10
+
+Menciona algo que pides a los Reyes Magos
+- Una bicicleta = 32
+- Un videojuego = 23
+- Una muñeca = 17
+- Una pelota = 14
+- Dinero = 9
+
+Menciona algo que pasa cuando te sale el niño en la rosca
+- Pones los tamales = 47
+- Te haces el loco = 21
+- Te lo tragas = 13
+- Lo escondes = 11
+- Gritas = 5
+
+Menciona algo que hay en una feria de pueblo
+- Juegos mecánicos = 31
+- Antojitos = 23
+- Fuegos artificiales = 18
+- Banda = 14
+- Palenque = 10

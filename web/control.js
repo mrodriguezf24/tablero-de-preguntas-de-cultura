@@ -34,7 +34,7 @@ function escenaMenu(e) {
 
 function escenaCategorias(e) {
   const lista = crear("div", "categorias");
-  const total = e.categorias.reduce((s, c) => s + c.total, 0);
+  const total = e.categorias.reduce((s, c) => s + (c.adultos ? 0 : c.total), 0);
   for (const c of [{ id: "todos", nombre: "Todos los temas", total }, ...e.categorias]) {
     const b = boton("", c.id === "todos" ? "principal" : "", () => accion("iniciar", { categoria: c.id, rondas }));
     b.append(crear("b", "", c.nombre), crear("span", "", `${c.total}`));

@@ -35,6 +35,8 @@ Menciona algo que...
 - Segunda respuesta = 25
 ```
 
+Si el nombre lleva `+18`, la categoría no sale en **Todos los temas**: solo se juega si la eliges.
+
 Los puntos de las preguntas incluidas son inventados, no vienen de una encuesta real.
 
 ## Sonidos
