@@ -7,12 +7,12 @@ Menciona un pretexto para no entregar la tarea
 - No le entendí = 12
 - Se fue la luz = 8
 
-Menciona algo que hay en una lonchera
-- Sándwich = 35
-- Jugo = 25
-- Fruta = 19
-- Galletas = 12
-- Yogur = 6
+Menciona algo que aprendiste en la escuela y nunca usaste
+- La raíz cuadrada = 30
+- El trinomio cuadrado perfecto = 25
+- La flauta = 20
+- La tabla periódica = 14
+- Los ríos de Europa = 8
 
 Menciona un juego del recreo
 - Futbol = 31
@@ -57,19 +57,19 @@ Menciona algo que piden de último minuto para la escuela
 - Material reciclado = 11
 - Dinero = 8
 
-Menciona algo que llevas en la mochila
-- Cuadernos = 34
-- Lápices = 23
-- El lonche = 18
-- Libros = 14
-- Colores = 7
+Menciona algo que un niño dice y deja en vergüenza a sus papás
+- Mi papá dijo que eres feo = 30
+- Una grosería = 25
+- Mi mamá no se bañó = 18
+- ¿Por qué estás gordo? = 15
+- En mi casa no hay dinero = 9
 
-Menciona un lugar para una excursión escolar
-- El museo = 32
-- El zoológico = 28
-- Un parque de diversiones = 17
-- Las pirámides = 13
-- Una fábrica = 7
+Menciona una mentira que los papás les dicen a sus hijos
+- Ya casi llegamos = 30
+- Vamos y regresamos = 24
+- No hay dinero = 19
+- El perro se fue a una granja = 14
+- Si haces caras así te quedas = 10
 
 Menciona algo que hacen los niños para no dormirse
 - Pedir agua = 33

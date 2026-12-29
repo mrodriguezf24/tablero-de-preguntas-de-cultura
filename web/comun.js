@@ -11,10 +11,16 @@ function crear(etiqueta, clase, texto) {
   return n;
 }
 
+let idControl = ""; // solo lo usa el celular
+
 async function pedir(ruta, datos) {
   const r = await fetch(ruta, {
     method: datos ? "POST" : "GET",
-    headers: datos ? { "Content-Type": "application/json", "X-Clave": clave } : { "X-Clave": clave },
+    headers: {
+      "X-Clave": clave,
+      ...(datos && { "Content-Type": "application/json" }),
+      ...(idControl && { "X-Control": idControl }),
+    },
     body: datos && JSON.stringify(datos),
   });
   const cuerpo = await r.json();
@@ -36,12 +42,27 @@ function accion(tipo, datos = {}) {
     avisar(e instanceof TypeError ? "Sin conexión con el tablero" : e.message));
 }
 
-function conectar(tipo, alCambiar, alConectar = () => {}) {
-  const fuente = new EventSource(`/api/eventos?tipo=${tipo}&k=${encodeURIComponent(clave)}`);
-  fuente.onmessage = (m) => { alConectar(true); alCambiar(JSON.parse(m.data)); };
-  fuente.onerror = () => {
-    alConectar(false);
-    // El navegador reintenta solo, salvo que el servidor haya rechazado la conexión.
-    if (fuente.readyState === EventSource.CLOSED) setTimeout(() => conectar(tipo, alCambiar, alConectar), 2500);
+// Las dos mezclas al azar y después cada categoría.
+function opcionesDeCategoria(categorias) {
+  const suma = (l) => l.reduce((s, c) => s + c.total, 0);
+  const mezclas = [{ id: "todos", nombre: "Todos los temas", total: suma(categorias.filter((c) => !c.adultos)) }];
+  if (categorias.some((c) => c.adultos)) mezclas.push({ id: "todos-18", nombre: "Todo, con +18", total: suma(categorias) });
+  return [...mezclas, ...categorias];
+}
+
+// Devuelve una función que cierra la conexión.
+function conectar(alCambiar, alConectar = () => {}) {
+  const quien = idControl ? `&control=${idControl}` : "";
+  let fuente, reloj, cerrada = false;
+  const abrir = () => {
+    fuente = new EventSource(`/api/eventos?k=${encodeURIComponent(clave)}${quien}`);
+    fuente.onmessage = (m) => { alConectar(true); alCambiar(JSON.parse(m.data)); };
+    fuente.onerror = () => {
+      alConectar(false);
+      // El navegador reintenta solo, salvo que el servidor haya rechazado la conexión.
+      if (fuente.readyState === EventSource.CLOSED && !cerrada) reloj = setTimeout(abrir, 2500);
+    };
   };
+  abrir();
+  return () => { cerrada = true; clearTimeout(reloj); fuente.close(); };
 }

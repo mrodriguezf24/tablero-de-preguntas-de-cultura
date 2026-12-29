@@ -9,12 +9,14 @@ import secrets
 import socket
 import sys
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from juego import Juego, cargar_categorias, leer_categoria
+from mando import Mando
 
 RAIZ = Path(__file__).resolve().parent
 WEB, SONIDOS, PREGUNTAS = RAIZ / "web", RAIZ / "sonidos", RAIZ / "preguntas"
@@ -24,7 +26,8 @@ mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("text/javascript", ".js")
 
 candado = threading.RLock()
-clientes = {}  # cola -> "tablero" | "control"
+clientes = {}  # cola -> id del celular, o None si es el tablero
+mando = Mando()
 juego = None
 PUERTO = 0
 
@@ -47,15 +50,24 @@ def direcciones():
 
 def estado():
     e = juego.publico()
-    e["controles"] = sum(1 for t in clientes.values() if t == "control")
+    e["celular"] = mando.activo
     return json.dumps(e, ensure_ascii=False)
 
 
 def difundir():
     with candado:
         texto = estado()
-        for cola in list(clientes):
-            cola.put(texto)
+        for cola, celular in list(clientes.items()):
+            cola.put(texto if celular in (None, mando.id) else json.dumps({"sin_control": True}))
+
+
+def vigilar():
+    """Devuelve el control al teclado cuando el celular deja de dar señales."""
+    while True:
+        time.sleep(1)
+        with candado:
+            if mando.revisar():
+                difundir()
 
 
 class Peticion(BaseHTTPRequestHandler):
@@ -111,7 +123,7 @@ class Peticion(BaseHTTPRequestHandler):
             if not self._autorizado(consulta):
                 return self._enviar(403, {"error": "Escanea de nuevo el código QR del tablero"})
             if ruta == "/api/eventos":
-                return self._eventos(consulta.get("tipo", [""])[0])
+                return self._eventos(consulta.get("control", [None])[0])
             if ruta == "/api/enlaces" and self._es_local():
                 return self._enviar(200, ["http://%s:%d/control#%s" % (ip, PUERTO, CLAVE) for ip in direcciones()])
             if ruta == "/api/preguntas":
@@ -122,7 +134,9 @@ class Peticion(BaseHTTPRequestHandler):
                 return self._enviar(200, archivos)
         self._enviar(404, {"error": "No existe"})
 
-    def _eventos(self, tipo):
+    def _eventos(self, celular):
+        if celular is None and not self._es_local():
+            return self._enviar(403, {"error": "Escanea de nuevo el código QR del tablero"})
         cola = queue.Queue()
         self.close_connection = True
         self.send_response(200)
@@ -131,7 +145,7 @@ class Peticion(BaseHTTPRequestHandler):
         self.send_header("Connection", "close")
         self.end_headers()
         with candado:
-            clientes[cola] = "control" if tipo == "control" else "tablero"
+            clientes[cola] = celular
             difundir()
         try:
             while True:
@@ -165,7 +179,24 @@ class Peticion(BaseHTTPRequestHandler):
             if not isinstance(datos, dict):
                 raise ValueError("Se esperaba un objeto")
             with candado:
-                if url.path == "/api/accion":
+                celular = self.headers.get("X-Control")
+                if url.path == "/api/tomar":
+                    if not mando.tomar(celular, nuevo=bool(datos.get("nuevo"))):
+                        return self._enviar(409, {"error": "Ya hay otro celular controlando el tablero"})
+                elif url.path == "/api/latido":
+                    antes = mando.activo
+                    if not mando.tomar(celular):
+                        return self._enviar(409, {"error": "Este celular ya no tiene el control"})
+                    if antes:
+                        return self._enviar(200, {"ok": True})
+                elif url.path == "/api/soltar" and self._es_local():
+                    mando.soltar()
+                elif url.path == "/api/accion":
+                    if celular or not self._es_local():
+                        if not mando.tomar(celular):
+                            return self._enviar(409, {"error": "Este celular ya no tiene el control"})
+                    elif mando.activo:
+                        return self._enviar(409, {"error": "El celular tiene el control. Tecla C para usar el teclado"})
                     juego.accion(datos.get("tipo"), datos)
                 elif url.path == "/api/preguntas":
                     self._guardar(str(datos.get("texto", "")))
@@ -201,6 +232,7 @@ def main():
     for e in errores:
         print("  Aviso, categoría omitida ->", e)
     juego = Juego(categorias)
+    threading.Thread(target=vigilar, daemon=True).start()
     servidor = None
     for PUERTO in range(op.puerto, op.puerto + 10):
         try:

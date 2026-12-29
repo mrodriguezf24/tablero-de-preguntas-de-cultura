@@ -21,19 +21,19 @@ Menciona algo que haces en un viaje largo por carretera
 - Parar al baño = 14
 - Preguntar cuánto falta = 9
 
-Menciona algo que llevas a la playa
-- Bloqueador = 30
-- Toalla = 24
-- Traje de baño = 19
-- Hielera = 14
-- Sombrilla = 9
+Menciona algo que has hecho en el mar y no presumes
+- Hacer pipí = 45
+- Perder el traje de baño = 18
+- Tragar agua = 15
+- Casi ahogarte = 12
+- Besar a un desconocido = 7
 
-Menciona un recuerdito típico de vacaciones
-- Un llavero = 31
-- Un imán = 26
-- Una playera = 19
-- Dulces típicos = 14
-- Una taza = 7
+Menciona algo que la gente se roba de los hoteles
+- Los jaboncitos = 36
+- Las toallas = 28
+- El champú = 15
+- Las batas = 11
+- El control de la tele = 7
 
 Menciona algo que te molesta en un avión
 - Un bebé llorando = 33

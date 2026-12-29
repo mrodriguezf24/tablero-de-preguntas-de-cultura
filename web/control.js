@@ -34,9 +34,8 @@ function escenaMenu(e) {
 
 function escenaCategorias(e) {
   const lista = crear("div", "categorias");
-  const total = e.categorias.reduce((s, c) => s + (c.adultos ? 0 : c.total), 0);
-  for (const c of [{ id: "todos", nombre: "Todos los temas", total }, ...e.categorias]) {
-    const b = boton("", c.id === "todos" ? "principal" : "", () => accion("iniciar", { categoria: c.id, rondas }));
+  for (const c of opcionesDeCategoria(e.categorias)) {
+    const b = boton("", c.id === "todos" ? "principal" : c.id === "todos-18" ? "adultos" : "", () => accion("iniciar", { categoria: c.id, rondas }));
     b.append(crear("b", "", c.nombre), crear("span", "", `${c.total}`));
     lista.append(b);
   }
@@ -112,8 +111,47 @@ function pintar(e) {
 }
 addEventListener("focusout", () => setTimeout(() => pendiente && pintar(estado), 50));
 
+// ---------- un solo celular a la vez ----------
+idControl = localStorage.getItem("control");
+if (!/^[0-9a-f]{32}$/.test(idControl || "")) {
+  idControl = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem("control", idControl);
+}
+let cerrar = null;
+let latidos = null;
+
+function sinControl(titulo, texto) {
+  if (cerrar) cerrar();
+  cerrar = null;
+  clearInterval(latidos);
+  estado = null;
+  $("#desconectado").hidden = true;
+  $("#app").replaceChildren(crear("h1", "", titulo), crear("p", "", texto), boton("Tomar el control", "principal", tomar));
+}
+
+async function latir() {
+  if (!cerrar || document.hidden) return;
+  try { await pedir("/api/latido", {}); } catch (e) {
+    if (!(e instanceof TypeError)) perdido();
+  }
+}
+const perdido = () => sinControl("Este celular ya no tiene el control", "El tablero se está manejando desde otro celular o con el teclado.");
+
+async function tomar() {
+  try {
+    await pedir("/api/tomar", { nuevo: true });
+  } catch (e) {
+    return sinControl("No se pudo tomar el control", e instanceof TypeError ? "Revisa que el tablero esté abierto y que uses la misma red Wi-Fi." : `${e.message}.`);
+  }
+  if (cerrar) cerrar();
+  clearInterval(latidos);
+  cerrar = conectar((e) => (e.sin_control ? perdido() : pintar(e)), (ok) => ($("#desconectado").hidden = ok));
+  latidos = setInterval(latir, 2500);
+}
+document.addEventListener("visibilitychange", latir);
+
 if (!clave && !["localhost", "127.0.0.1"].includes(location.hostname)) {
   $("#app").append(crear("h1", "", "Escanea el código QR"), crear("p", "", "Abre este control con el QR que aparece en el menú del tablero."));
 } else {
-  conectar("control", pintar, (ok) => ($("#desconectado").hidden = ok));
+  tomar();
 }

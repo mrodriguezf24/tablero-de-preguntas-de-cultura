@@ -42,12 +42,12 @@ Menciona algo que se hace en Año Nuevo para la suerte
 - Barrer la casa = 10
 - Prender velas = 6
 
-Menciona algo que se rellena en una piñata
-- Dulces = 39
-- Cacahuates = 20
-- Mandarinas = 16
-- Cañas = 11
-- Juguetitos = 9
+Menciona algo que sale mal al romper una piñata
+- Le pegan a alguien = 37
+- Se rompe al primer golpe = 20
+- Se revienta la cuerda = 17
+- Se pelean por los dulces = 14
+- Se cae el del palo = 9
 
 Menciona algo típico de una fiesta de quince años
 - El vals = 34
@@ -56,12 +56,12 @@ Menciona algo típico de una fiesta de quince años
 - El pastel = 11
 - La última muñeca = 7
 
-Menciona algo que comes en la cena de Navidad
-- Romeritos = 25
-- Pavo = 24
-- Bacalao = 22
-- Pierna = 16
-- Ensalada de manzana = 10
+Menciona un tema que arruina la cena de Navidad
+- La política = 32
+- La herencia = 22
+- La religión = 17
+- El ex de alguien = 15
+- El dinero prestado = 11
 
 Menciona algo que pides a los Reyes Magos
 - Una bicicleta = 32

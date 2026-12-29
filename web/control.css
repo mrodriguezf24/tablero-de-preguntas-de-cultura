@@ -12,6 +12,7 @@ label { display: grid; gap: 5px; font-weight: 600; color: #e3bfe6; } label input
 .categorias { display: grid; gap: 10px; }
 .categorias button { display: flex; justify-content: space-between; align-items: center; text-align: left; min-height: 58px; }
 .categorias span { font-weight: 500; color: #e3bfe6; } .categorias .principal span { color: inherit; font: 600 15px var(--texto); }
+.categorias .adultos { background: var(--rojo); min-height: 64px; font: 400 20px/1.1 var(--titulo); } .categorias .adultos span { color: inherit; font: 600 15px var(--texto); }
 .equipo { display: grid; gap: 2px; background: var(--noche-2); border: 3px solid transparent; padding: 8px; overflow: hidden; }
 .equipo.turno { border-color: var(--cempa); }
 .equipo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; } .equipo b { font: 400 27px/1.1 var(--titulo); color: var(--cempa); }

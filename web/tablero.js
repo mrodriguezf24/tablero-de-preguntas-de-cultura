@@ -85,6 +85,13 @@ const poner = (s, t) => { $(s).textContent = t; };
 function pintar(e) {
   const antes = estado;
   estado = e;
+  document.body.classList.toggle("con-celular", e.celular);
+  if (e.celular) ayuda(false);
+  if (antes && antes.celular !== e.celular) {
+    avisar(e.celular ? "Celular conectado: ahora él tiene el control" : "Sin celular: sigue con el teclado. H muestra las teclas y el QR");
+  }
+  // El foco no debe quedarse en un botón de la pantalla anterior.
+  if (antes && antes.fase !== e.fase) document.activeElement.blur();
   for (const f of ["menu", "categorias", "juego", "final"]) $("#" + f).hidden = e.fase !== f;
   if (e.evento.id !== ultimoEvento) {
     if (ultimoEvento !== null && e.evento.tipo) reaccionar(e.evento.tipo);
@@ -93,7 +100,8 @@ function pintar(e) {
   ajustarMusica();
   document.querySelectorAll(".confeti").forEach((c) => e.fase !== "final" && c.remove());
   if (e.fase === "menu") pintarMenu(e);
-  if (e.fase === "categorias") pintarCategorias(e);
+  const listaVieja = !antes || antes.fase !== e.fase || antes.celular !== e.celular || JSON.stringify(antes.categorias) !== JSON.stringify(e.categorias);
+  if (e.fase === "categorias" && listaVieja) pintarCategorias(e);
   if (e.fase === "juego") pintarJuego(e, antes);
   if (e.fase === "final") pintarFinal(e, antes);
 }
@@ -101,20 +109,18 @@ function pintar(e) {
 function pintarMenu(e) {
   poner("#btn-musica", e.musica ? "Música: sí" : "Música: no");
   const q = $("#qr-estado");
-  q.classList.toggle("listo", e.controles > 0);
-  q.textContent = e.controles ? (e.controles === 1 ? "Celular conectado" : `${e.controles} celulares conectados`)
-    : enlaces.length ? "Escanéalo con la cámara. El celular debe estar en la misma red Wi-Fi." : "Conecta esta computadora a una red Wi-Fi para usar el celular.";
+  q.textContent = enlaces.length ? "Escanéalo con la cámara. El celular debe estar en la misma red Wi-Fi." : "Conecta esta computadora a una red Wi-Fi para usar el celular.";
 }
 
 function pintarCategorias(e) {
-  const total = e.categorias.reduce((s, c) => s + (c.adultos ? 0 : c.total), 0);
-  const todas = [{ id: "todos", nombre: "Todos los temas", total }, ...e.categorias];
-  $("#lista-categorias").replaceChildren(...todas.map((c) => {
-    const b = crear("button", c.id === "todos" ? "todos" : "");
-    b.append(crear("b", "", c.nombre), crear("span", "", c.id === "todos" ? `${c.total} preguntas revueltas al azar` : `${c.total} preguntas${c.adultos ? ", aparte" : ""}`));
+  $("#lista-categorias").replaceChildren(...opcionesDeCategoria(e.categorias).map((c) => {
+    const mezcla = c.id.startsWith("todos");
+    const b = crear("button", c.id === "todos" ? "todos" : mezcla ? "todos adultos" : "");
+    b.append(crear("b", "", c.nombre), crear("span", "", mezcla ? `${c.total} preguntas revueltas al azar` : `${c.total} preguntas`));
     b.onclick = () => accion("iniciar", { categoria: c.id, rondas: Number($("#rondas").value) });
     return b;
   }));
+  if (!e.celular) $("#lista-categorias button").focus();
 }
 
 function contar(nodo, hasta) {
@@ -202,30 +208,73 @@ function pintarQR() {
   const qr = qrcode(0, "M");
   qr.addData(enlaces[red]);
   qr.make();
-  $("#qr").innerHTML = qr.createSvgTag({ scalable: true, margin: 3 });
+  $("#qr").innerHTML = $("#qr-ayuda").innerHTML = qr.createSvgTag({ scalable: true, margin: 3 });
   $("#qr").title = new URL(enlaces[red]).host;
   $("#otra-red").hidden = enlaces.length < 2;
 }
 $("#otra-red").onclick = () => { red = (red + 1) % enlaces.length; pintarQR(); avisar(`Red ${red + 1} de ${enlaces.length}: ${new URL(enlaces[red]).hostname}`); };
 
-// ---------- controles en pantalla y teclado ----------
+// ---------- controles en pantalla y teclado (solo sin celular) ----------
+const conCelular = () => estado && estado.celular;
+const pantallaCompleta = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+const ayuda = (ver = $("#ayuda").hidden) => { $("#ayuda").hidden = !ver; };
+
 $("#empezar").onclick = () => accion("elegir");
 $("#pregunta").onclick = () => accion("pregunta");
-$("#pantalla").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+$("#pantalla").onclick = pantallaCompleta;
+$("#ver-ayuda").onclick = () => ayuda(true);
+$("#ayuda").onclick = () => ayuda(false);
 document.querySelectorAll("[data-accion]").forEach((b) => (b.onclick = () => accion(b.dataset.accion)));
 document.querySelectorAll(".equipo").forEach((b) => (b.onclick = () => accion("turno", { equipo: Number(b.dataset.equipo) })));
+
+function moverCategoria(tecla) {
+  const botones = [...$("#lista-categorias").children];
+  const actual = botones.indexOf(document.activeElement);
+  if (actual < 0) return botones[0].focus();
+  if (tecla === "arrowleft" || tecla === "arrowright") {
+    return botones[(actual + (tecla === "arrowright" ? 1 : -1) + botones.length) % botones.length].focus();
+  }
+  // Arriba y abajo: el botón más cercano de la fila vecina, porque los hay de distinto ancho.
+  const c = botones[actual].getBoundingClientRect(), signo = tecla === "arrowdown" ? 1 : -1;
+  const vecinos = botones.map((b) => ({ b, r: b.getBoundingClientRect() })).filter(({ r }) => (r.top - c.top) * signo > 5);
+  vecinos.sort((x, y) => Math.abs(x.r.top - c.top) - Math.abs(y.r.top - c.top) || Math.abs(x.r.left - c.left) - Math.abs(y.r.left - c.left));
+  if (vecinos.length) vecinos[0].b.focus();
+}
+
+const teclas = {
+  menu: { enter: () => accion("elegir") },
+  categorias: {
+    escape: () => accion("menu"),
+    r: () => { const s = $("#rondas"); s.selectedIndex = (s.selectedIndex + 1) % s.options.length; avisar(`${s.value} rondas`); },
+  },
+  juego: {
+    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), p: () => accion("pregunta"),
+    arrowleft: () => accion("turno", { equipo: 0 }), arrowright: () => accion("turno", { equipo: 1 }),
+  },
+  final: { enter: () => accion("elegir"), escape: () => accion("menu"), z: () => accion("deshacer") },
+};
+
 addEventListener("keydown", (ev) => {
-  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || !estado || estado.fase !== "juego") return;
+  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || !estado) return;
   const t = ev.key.toLowerCase();
-  if (/^[1-8]$/.test(t) && estado.pregunta.respuestas[t - 1]) accion("abrir", { i: t - 1 });
-  else if (t === "x") accion("tache");
-  else if (t === "z") accion("deshacer");
-  else if (t === "n") accion("siguiente");
-  else if (t === "p") accion("pregunta");
-  else if (t === "arrowleft") accion("turno", { equipo: 0 });
-  else if (t === "arrowright") accion("turno", { equipo: 1 });
+  if (t === "f") return pantallaCompleta();
+  if (conCelular()) {
+    if (t === "c") pedir("/api/soltar", {}).then(() => avisar("Ahora controlas con el teclado"));
+    else if (t.length === 1 || t === "enter" || t.startsWith("arrow")) avisar("El celular tiene el control. Tecla C para usar el teclado");
+    return;
+  }
+  if (t === "h") return ayuda();
+  if (!$("#ayuda").hidden) return t === "escape" && ayuda(false);
+  if (t === "m") return accion("musica");
+  const foco = document.activeElement;
+  if (estado.fase === "categorias" && t.startsWith("arrow") && foco !== $("#rondas")) { ev.preventDefault(); return moverCategoria(t); }
+  if (estado.fase === "juego" && /^[1-8]$/.test(t)) return estado.pregunta.respuestas[t - 1] && accion("abrir", { i: t - 1 });
+  // Enter sobre un botón o enlace enfocado ya hace lo suyo.
+  if (t === "enter" && /^(BUTTON|A|SELECT)$/.test(foco.tagName)) return;
+  const f = teclas[estado.fase][t];
+  if (f) f();
 });
 
 pedir("/api/enlaces").then((l) => { enlaces = l; pintarQR(); if (estado && estado.fase === "menu") pintarMenu(estado); }).catch(() => {});
 cargarSonidos();
-conectar("tablero", pintar, (ok) => ok || avisar("Se perdió la conexión con el servidor"));
+conectar(pintar, (ok) => ok || avisar("Se perdió la conexión con el servidor"));

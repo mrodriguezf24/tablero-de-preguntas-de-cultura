@@ -1,11 +1,11 @@
 # Fiesta y antro
 
-Menciona algo que no puede faltar en una fiesta en casa
-- Música = 33
-- Hielo = 24
-- Botana = 19
-- Refresco = 13
-- Vasos = 8
+Menciona algo que encuentras en tu casa después de una fiesta
+- Un desconocido dormido = 30
+- Vómito = 25
+- Vasos por todos lados = 20
+- Un zapato = 13
+- Ropa interior = 9
 
 Menciona un remedio para la cruda
 - Chilaquiles = 29

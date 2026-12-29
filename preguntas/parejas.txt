@@ -7,19 +7,19 @@ Menciona algo por lo que discuten las parejas
 - La limpieza = 12
 - La familia política = 9
 
-Menciona un lugar para una primera cita
-- El cine = 34
-- Un café = 27
-- Un restaurante = 18
-- Un parque = 13
-- La feria = 5
+Menciona algo que tu pareja cree que no sabes
+- Que me revisa el celular = 30
+- Que habla con su ex = 25
+- Cuánto gastó = 20
+- Que finge dormir = 13
+- Que tiró mi playera favorita = 9
 
-Menciona un regalo clásico de San Valentín
-- Flores = 36
-- Chocolates = 28
-- Un peluche = 18
-- Una cena = 9
-- Una carta = 6
+Menciona el peor regalo que le puedes dar a tu pareja
+- Una báscula = 31
+- Una plancha = 24
+- Nada = 19
+- Algo de tu ex = 14
+- Desodorante = 9
 
 Menciona un apodo cariñoso entre parejas
 - Amor = 37

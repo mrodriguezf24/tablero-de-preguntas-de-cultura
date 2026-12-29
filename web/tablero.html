@@ -15,14 +15,21 @@
 <main id="menu" class="escena" hidden>
   <div class="portada">
     <h1><span class="cien">100</span><span>Mexicanos</span><span>Dijeron</span></h1>
-    <button class="grande" id="empezar">Iniciar partida</button>
-    <nav>
+    <button class="grande manual" id="empezar">Iniciar partida</button>
+    <p class="visual aviso-celular">Inicia la partida desde el celular</p>
+    <nav class="manual">
       <button data-accion="musica" id="btn-musica"></button>
       <button id="pantalla">Pantalla completa</button>
-      <a href="/preguntas">Editar preguntas</a>
+      <a href="/preguntas">Preguntas</a>
+      <button id="ver-ayuda">Teclas (H)</button>
     </nav>
   </div>
-  <aside class="boleto">
+  <aside class="boleto visual conectado">
+    <h2>Celular conectado</h2>
+    <p>Todo se maneja desde ahí.</p>
+    <p>Tecla <kbd>C</kbd> para quitarle el control y usar el teclado.</p>
+  </aside>
+  <aside class="boleto manual">
     <h2>Control en tu celular</h2>
     <div id="qr"></div>
     <p id="qr-estado"></p>
@@ -31,8 +38,9 @@
 </main>
 
 <main id="categorias" class="escena" hidden>
-  <header><button data-accion="menu">Volver</button><h2>Elige una categoría</h2>
-    <label>Rondas <select id="rondas"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
+  <header><button class="manual" data-accion="menu">Volver</button><h2>Elige una categoría</h2>
+    <p class="visual">Escógela en el celular</p>
+    <label class="manual">Rondas <select id="rondas"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
   </header>
   <div id="lista-categorias"></div>
 </main>
@@ -45,7 +53,7 @@
   </section>
   <button id="pregunta"></button>
   <section id="tablero"></section>
-  <footer><div id="taches" aria-label="Taches"></div><p id="mensaje"></p><div class="mandos">
+  <footer><div id="taches" aria-label="Taches"></div><p id="mensaje"></p><div class="mandos manual">
     <button data-accion="deshacer" title="Tecla Z">Deshacer</button>
     <button data-accion="tache" title="Tecla X">Tache</button>
     <button data-accion="siguiente" title="Tecla N">Siguiente</button>
@@ -54,11 +62,19 @@
 
 <main id="final" class="escena" hidden>
   <p id="final-titulo"></p><h2 id="ganador"></h2><div id="final-puntos"></div>
-  <div class="fila"><button class="grande" data-accion="elegir">Otra partida</button><button data-accion="menu">Volver al menú</button></div>
+  <div class="fila manual"><button class="grande" data-accion="elegir">Otra partida</button><button data-accion="menu">Volver al menú</button></div>
 </main>
 
 <div id="equis" aria-hidden="true"></div>
-<button id="activar-sonido" hidden>Haz clic aquí para activar el sonido</button>
+<div id="ayuda" hidden>
+  <div class="boleto"><h2>Conectar un celular</h2><div id="qr-ayuda"></div></div>
+  <dl>
+    <dt>1 a 8</dt><dd>Destapar respuesta</dd><dt>X</dt><dd>Tache</dd><dt>← →</dt><dd>Elegir equipo</dd><dt>P</dt><dd>Mostrar pregunta</dd>
+    <dt>N</dt><dd>Siguiente ronda</dd><dt>Z</dt><dd>Deshacer</dd><dt>Enter</dt><dd>Iniciar o elegir</dd><dt>R</dt><dd>Cambiar rondas</dd>
+    <dt>Esc</dt><dd>Volver al menú</dd><dt>M</dt><dd>Música</dd><dt>F</dt><dd>Pantalla completa</dd><dt>H</dt><dd>Cerrar esta ayuda</dd>
+  </dl>
+</div>
+<button id="activar-sonido" hidden>Haz clic o presiona una tecla para activar el sonido</button>
 <script src="/web/qrcode.js"></script>
 <script src="/web/comun.js"></script>
 <script src="/web/tablero.js"></script>

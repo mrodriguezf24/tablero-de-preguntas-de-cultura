@@ -7,12 +7,12 @@ Menciona algo que tu mamá siempre te dice antes de salir
 - No llegues tarde = 12
 - ¿Con quién vas? = 7
 
-Menciona a un familiar que nunca falta en las reuniones
-- La abuela = 33
-- El tío bromista = 27
-- La tía preguntona = 19
-- Los primos = 12
-- El cuñado = 8
+Menciona la pregunta más incómoda de una tía
+- ¿Y el novio o la novia? = 35
+- ¿Para cuándo los hijos? = 25
+- ¿Ya subiste de peso? = 19
+- ¿Cuánto ganas? = 12
+- ¿Todavía no trabajas? = 7
 
 Menciona un motivo por el que se pelean los hermanos
 - La ropa = 29
@@ -22,12 +22,12 @@ Menciona un motivo por el que se pelean los hermanos
 - La comida = 9
 - El asiento del coche = 5
 
-Menciona algo que hay en casa de toda abuelita
-- Fotos de la familia = 31
-- Figuritas de porcelana = 23
-- Plantas = 18
-- Una virgen o santo = 14
-- Carpetitas tejidas = 9
+Menciona un secreto que toda familia esconde
+- Un hijo fuera del matrimonio = 31
+- Deudas = 24
+- Una infidelidad = 20
+- Un pariente en la cárcel = 14
+- La receta del mole = 8
 
 Menciona algo que se hereda en la familia
 - La casa = 30
@@ -57,12 +57,12 @@ Menciona algo que la familia guarda "por si se ofrece"
 - Cables viejos = 12
 - Moños de regalo = 7
 
-Menciona un regalo típico del Día de las Madres
-- Flores = 33
-- Una licuadora = 22
-- Perfume = 17
-- Una comida = 15
-- Ropa = 9
+Menciona algo que se pelean los hermanos cuando hay herencia
+- La casa = 39
+- El terreno = 24
+- El dinero = 17
+- El coche = 10
+- Los muebles viejos = 7
 
 Menciona algo que mandan en el grupo familiar
 - Buenos días con flores = 36

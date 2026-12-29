@@ -21,11 +21,16 @@ Para usar el celular, conéctalo a la misma red Wi-Fi y escanea el QR del menú.
 
 **Deshacer** corrige cualquier toque equivocado.
 
-Teclado en el tablero: `1` a `8` destapa, `X` tache, `P` pregunta, `N` siguiente, `Z` deshacer, `←` y `→` eligen equipo.
+## Quién tiene el control
+
+- **Con celular:** solo uno a la vez. Todo se maneja desde ahí y el tablero solo se ve.
+- **Sin celular:** todo se maneja con el teclado o el ratón. La tecla `H` muestra las teclas y el QR.
+- **Si el celular se desconecta**, el teclado vuelve a funcionar en unos segundos y la partida sigue igual. Al regresar, el celular recupera el control, salvo que otro lo haya tomado.
+- **Tecla `C`:** le quita el control al celular.
 
 ## Agregar preguntas
 
-Usa **Editar preguntas** en el menú, o edita los archivos de `preguntas/`. Cada archivo es una categoría:
+Usa **Preguntas** en el menú, o edita los archivos de `preguntas/`. Cada archivo es una categoría:
 
 ```
 # Nombre de la categoría
@@ -35,7 +40,7 @@ Menciona algo que...
 - Segunda respuesta = 25
 ```
 
-Si el nombre lleva `+18`, la categoría no sale en **Todos los temas**: solo se juega si la eliges.
+Si el nombre lleva `+18`, la categoría no sale en **Todos los temas**: solo se juega si la eliges, o con la mezcla **Todo, con +18**.
 
 Los puntos de las preguntas incluidas son inventados, no vienen de una encuesta real.
 

@@ -6,6 +6,7 @@ import unicodedata
 from pathlib import Path
 
 TODOS = "todos"
+TODOS_ADULTOS = "todos-18"  # la misma mezcla, con las categorías +18
 MAX_RESPUESTAS = 8
 
 
@@ -35,7 +36,7 @@ def leer_categoria(texto):
             preguntas.append({"texto": linea, "respuestas": []})
     if not nombre or not slug(nombre):
         raise ValueError("Falta el nombre de la categoría en la primera línea: # Nombre")
-    if slug(nombre) == TODOS:
+    if slug(nombre) in (TODOS, TODOS_ADULTOS):
         raise ValueError("Ese nombre está reservado para «Todos los temas»")
     if not preguntas:
         raise ValueError("La categoría no tiene preguntas")
@@ -135,9 +136,13 @@ class Juego:
 
     def do_iniciar(self, datos):
         cat, rondas = datos["categoria"], int(datos.get("rondas", 5))
-        if cat != TODOS and cat not in self.categorias:
+        if cat not in (TODOS, TODOS_ADULTOS) and cat not in self.categorias:
             raise ValueError("Esa categoría no existe")
-        ids = [c for c, d in self.categorias.items() if not d["adultos"]] if cat == TODOS else [cat]
+        ids = [cat]
+        if cat == TODOS:
+            ids = [c for c, d in self.categorias.items() if not d["adultos"]]
+        elif cat == TODOS_ADULTOS:
+            ids = list(self.categorias)
         todas = [(c, i) for c in ids for i in range(len(self.categorias[c]["preguntas"]))]
         if not todas:
             raise ValueError("No hay preguntas")
@@ -155,7 +160,7 @@ class Juego:
         self.e = self._inicial(nombres)
         self.e.update(
             fase="juego",
-            categoria="Todos los temas" if cat == TODOS else self.categorias[cat]["nombre"],
+            categoria={TODOS: "Todos los temas", TODOS_ADULTOS: "Todo, con +18"}.get(cat) or self.categorias[cat]["nombre"],
             rondas=rondas,
             cola=[dict(copy.deepcopy(self.categorias[c]["preguntas"][i]), tema=self.categorias[c]["nombre"]) for c, i in cola],
         )

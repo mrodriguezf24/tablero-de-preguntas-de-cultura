@@ -28,19 +28,19 @@ Menciona algo que haces cuando se va el internet
 - Limpiar = 13
 - Platicar con la familia = 8
 
-Menciona algo que cargas siempre en la bolsa o mochila
-- La cartera = 32
-- El celular = 26
-- Las llaves = 18
-- Gel antibacterial = 12
-- Chicles = 8
+Menciona algo que haces en el coche creyendo que nadie te ve
+- Sacarte los mocos = 36
+- Cantar = 27
+- Hablar solo = 16
+- Bailar = 11
+- Llorar = 7
 
-Menciona algo que compras en la tienda de la esquina
-- Refresco = 34
-- Papitas = 23
-- Leche = 17
-- Huevo = 13
-- Pan = 9
+Menciona algo que todos hacen, pero nadie admite
+- Echarse gases = 31
+- Espiar al ex = 24
+- Hacer pipí en la regadera = 21
+- Hablar solo = 13
+- Oler su ropa para ver si aguanta = 8
 
 Menciona algo que te pone de malas en la calle
 - El tráfico = 37

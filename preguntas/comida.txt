@@ -14,12 +14,12 @@ Menciona un guisado que nunca falta en la tamaliza o taquiza
 - Mole = 16
 - Papas con chorizo = 10
 
-Menciona algo que se come cuando hace frío
-- Pozole = 29
-- Caldo de pollo = 25
-- Tamales = 20
-- Pan dulce = 14
-- Sopa de fideo = 9
+Menciona algo que comes y te arrepientes a las tres horas
+- Tacos de la calle = 30
+- Chile habanero = 26
+- Mariscos = 18
+- Frijoles = 14
+- Lácteos = 9
 
 Menciona un pan dulce
 - Concha = 45
@@ -36,19 +36,19 @@ Menciona algo que se compra en un puesto afuera de la escuela
 - Fruta con chile = 14
 - Raspado = 9
 
-Menciona un sabor de agua fresca
-- Jamaica = 34
-- Horchata = 30
-- Limón = 16
-- Tamarindo = 11
-- Sandía = 6
+Menciona algo que has comido del piso y no lo confiesas
+- Un taco = 29
+- Una papita = 26
+- Un dulce = 19
+- Pan = 14
+- Pizza = 9
 
-Menciona algo que siempre hay en el refri de una casa mexicana
-- Huevos = 28
-- Leche = 23
-- Frijoles = 20
-- Salsa = 14
-- Queso = 10
+Menciona algo del refri que nadie sabe cuánto lleva ahí
+- La mostaza = 26
+- Un guisado en bote de crema = 25
+- Medio limón = 21
+- La mayonesa = 14
+- Un queso con pelos = 11
 
 Menciona algo que se te quema cuando te distraes cocinando
 - Las tortillas = 36
@@ -71,12 +71,12 @@ Menciona un antojo de medianoche
 - Papitas = 14
 - Helado = 9
 
-Menciona algo que se come con las manos
-- Tacos = 33
-- Pizza = 22
-- Alitas = 17
-- Hamburguesa = 14
-- Mango con chile = 9
+Menciona una comida que no debes pedir en la primera cita
+- Alitas = 28
+- Tacos con mucha cebolla = 26
+- Espagueti = 18
+- Frijoles = 15
+- Mariscos = 10
 
 Menciona algo que desayunas cuando tienes prisa
 - Un plátano = 26

@@ -83,3 +83,87 @@ Menciona algo que haces cuando te topas a un amor de una noche
 - Cambiarte de banqueta = 17
 - Ponerte rojo = 12
 - Pedirle otra cita = 7
+
+Menciona algo que entra seco y sale mojado
+- Una bolsita de té = 32
+- La esponja = 22
+- El traje de baño = 17
+- Ya sabes qué = 16
+- El trapeador = 10
+
+Menciona algo que se disfruta más cuando está duro
+- El colchón = 24
+- El turrón = 21
+- Ya sabes qué = 20
+- El pan tostado = 17
+- El hielo = 12
+
+Menciona algo que agarras con las dos manos
+- El volante = 30
+- Una torta = 25
+- Las pompas = 18
+- Una olla caliente = 13
+- El bat = 9
+
+Menciona algo que se mete despacito para que no duela
+- Una aguja = 30
+- El pie en el zapato = 20
+- Ya sabes qué = 20
+- El arete = 16
+- El hilo dental = 9
+
+Menciona algo que hay que soplar
+- Las velas = 34
+- La sopa = 28
+- Un globo = 17
+- Una trompeta = 11
+- Una herida = 7
+
+Menciona algo que se pone de pie sin avisar
+- El cabello = 27
+- Ya sabes qué = 25
+- El público = 19
+- El perro = 14
+- Los vellos del brazo = 11
+
+Menciona algo que pides que te hagan más fuerte
+- Un masaje = 38
+- Un abrazo = 22
+- El café = 17
+- El amor = 14
+- Rascarte la espalda = 7
+
+Menciona algo que haces acostado, pero sabe mejor acompañado
+- Ver una película = 33
+- Dormir = 24
+- El amor = 22
+- Comer botana = 12
+- Tomar el sol = 6
+
+Menciona algo que chupas hasta que se acaba
+- Una paleta = 39
+- Un hielo = 19
+- Un mango = 17
+- Un caramelo = 15
+- Los dedos con salsa = 7
+
+Menciona algo que siempre dicen que es más grande de lo que es
+- Un pescado = 27
+- Su cosa = 26
+- El sueldo = 20
+- El departamento = 14
+- La estatura = 10
+
+Menciona algo que dices en la cama y también en una taquería
+- ¿Con todo? = 30
+- Otra más = 25
+- Qué rico = 22
+- Ya me llené = 11
+- Está picoso = 9
+
+Menciona un lugar atrevido para hacer el amor
+- El coche = 31
+- La playa = 26
+- La oficina = 17
+- El baño de un avión = 13
+- La cocina = 10
