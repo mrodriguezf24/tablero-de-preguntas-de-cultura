@@ -69,11 +69,11 @@ function escenaCategorias(e) {
 }
 
 function escenaJuego(e) {
-  const p = e.pregunta, fin = p.ganador !== null, sinEquipo = p.turno === null && !fin;
+  const p = e.pregunta, fin = p.ganador !== null, sinEquipo = p.turno === null && !fin && !p.duelo;
   const equipos = fila(...e.equipos.map((q, i) => {
     const b = manda("", "equipo" + (p.turno === i && !fin ? " turno" : sinEquipo ? " elegir" : ""), "turno", { equipo: i });
     b.append(crear("span", "", q.nombre), crear("b", "", q.puntos));
-    if (fin) { b.disabled = true; b.dataset.fijo = "1"; b.style.opacity = 1; }
+    if (fin || p.duelo) { b.disabled = true; b.dataset.fijo = "1"; b.style.opacity = 1; }
     return b;
   }));
   const info = crear("div", "info");
@@ -81,6 +81,8 @@ function escenaJuego(e) {
   const nombre = (i) => e.equipos[i].nombre;
   const mensaje = crear("div", "mensaje", fin ? `${p.pozo * p.mult} puntos para ${nombre(p.ganador)}. Puedes destapar lo que faltó.`
     : p.robo ? `${nombre(p.turno)} intenta robar: destapa su respuesta o marca tache.`
+    : p.duelo === "primera" ? "Duelo inicial. Destapa lo que dijo el primer equipo, o marca “No está”."
+    : p.duelo ? "No fue la más popular. Le toca al otro equipo: destapa lo que diga, o marca “No está”."
     : sinEquipo ? "Primero selecciona el equipo que va a jugar." : `Juega ${nombre(p.turno)}. Taches: ${p.taches} de 3.`);
   const respuestas = p.respuestas.map((r, i) => {
     const b = manda("", "respuesta" + (r.abierta ? " abierta" : sinEquipo ? " bloqueada" : ""), "abrir", { i });
@@ -106,12 +108,22 @@ function escenaJuego(e) {
   const deshacer = manda("Deshacer", "", "deshacer");
   if (!e.puede_deshacer) { deshacer.disabled = true; deshacer.dataset.fijo = "1"; }
   const ultima = e.ronda === e.rondas;
-  const tache = manda("✕ Tache", sinEquipo ? "tache bloqueada" : "tache", "tache");
-  const sig = manda(ultima ? "Ver ganador" : "Siguiente", fin ? "" : "bloqueada", "siguiente");
+  const tache = manda(p.duelo ? "✕ No está" : "✕ Tache", sinEquipo ? "tache bloqueada" : "tache", "tache");
+  const sig = p.duelo ? manda("Saltar duelo", "", "saltar") : manda(ultima ? "Ver ganador" : "Siguiente", fin ? "" : "bloqueada", "siguiente");
   if (fin) { tache.disabled = true; tache.dataset.fijo = "1"; sig.className = "activo"; }
   dentro.append(deshacer, tache, sig);
   barra.append(dentro);
-  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { tipo: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", () => preguntarSalida()), barra];
+  const elige = [];
+  if (sinEquipo) {
+    const hoja = crear("div", ""), caja = crear("div");
+    hoja.id = "elige";
+    hoja.setAttribute("role", "dialog");
+    caja.append(crear("h2", "", "¿Qué equipo inicia la ronda?"),
+      ...e.equipos.map((q, i) => manda(q.nombre, "principal", "turno", { equipo: i })), manda("Deshacer", "", "deshacer"));
+    hoja.append(caja);
+    elige.push(hoja);
+  }
+  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { tipo: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", () => preguntarSalida()), barra, ...elige];
 }
 
 function escenaFinal(e) {

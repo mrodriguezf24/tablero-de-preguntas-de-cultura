@@ -157,8 +157,9 @@ function contar(nodo, hasta) {
 let idTablero = "";
 function pintarJuego(e) {
   const p = e.pregunta;
-  const sinEquipo = p.turno === null && p.ganador === null;
+  const sinEquipo = p.turno === null && p.ganador === null && !p.duelo;
   $("#juego").classList.toggle("sin-equipo", sinEquipo);
+  $("#juego").classList.toggle("en-duelo", !!p.duelo);
   $("#juego").classList.toggle("ronda-abierta", p.ganador === null);
   if (!sinEquipo) $("#falta-equipo").hidden = true;
   document.querySelectorAll(".equipo").forEach((b, i) => {
@@ -198,7 +199,9 @@ function pintarJuego(e) {
   const nombre = (i) => e.equipos[i].nombre;
   poner("#mensaje", p.ganador !== null ? `${p.pozo * p.mult} puntos para ${nombre(p.ganador)}`
     : p.robo ? `${nombre(p.turno)} puede robar los puntos`
-    : p.turno === null ? "Selecciona el equipo" : `Juega ${nombre(p.turno)}`);
+    : p.duelo === "primera" ? "Duelo inicial"
+    : p.duelo ? "Le toca al otro equipo"
+    : p.turno === null ? "¿Qué equipo inicia la ronda?" : `Juega ${nombre(p.turno)}`);
 }
 
 function pintarFinal(e, antes) {
@@ -270,7 +273,7 @@ const teclas = {
   },
   juego: {
     escape: () => preguntarSalida(),
-    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), p: () => accion("pregunta"), a: () => accion("sonido", { tipo: "aplauso" }),
+    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), d: () => accion("saltar"), p: () => accion("pregunta"), a: () => accion("sonido", { tipo: "aplauso" }),
     arrowleft: () => accion("turno", { equipo: 0 }), arrowright: () => accion("turno", { equipo: 1 }),
   },
   final: { a: () => accion("sonido", { tipo: "aplauso" }), enter: () => accion("elegir"), escape: () => accion("menu"), z: () => accion("deshacer") },

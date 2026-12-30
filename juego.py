@@ -144,7 +144,7 @@ class Juego:
 
     def _falta_equipo(self, p):
         """True si la jugada está bloqueada porque nadie eligió equipo."""
-        if p["turno"] is not None or p["ganador"] is not None:
+        if p["duelo"] or p["turno"] is not None or p["ganador"] is not None:
             return False
         self.intentos += 1
         if self.intentos >= INTENTOS_AVISO:
@@ -205,6 +205,9 @@ class Juego:
             "visible": False,
             "respuestas": [dict(r, abierta=False) for r in base["respuestas"]],
             "mult": 1 if total < 3 else {0: 3, 1: 2}.get(faltan, 1),
+            # Duelo inicial: contesta un equipo y, si no dijo la más popular, el otro.
+            # "primera" -> "segunda" -> None, y entonces se elige qué equipo inicia.
+            "duelo": "primera",
             "turno": None,
             "taches": 0,
             "robo": False,
@@ -217,13 +220,24 @@ class Juego:
         p["visible"] = not p["visible"]
         self._suena("pregunta" if p["visible"] else "clic")
 
+    def do_saltar(self, datos):
+        p = self._pregunta()
+        if not p["duelo"] or p["ganador"] is not None:
+            raise ValueError("No hay un duelo en juego")
+        p["duelo"] = None
+        self._suena("clic")
+
     def do_turno(self, datos):
         p = self._pregunta()
         if p["ganador"] is not None:
             raise ValueError("La ronda ya terminó")
+        if p["duelo"]:
+            raise ValueError("Primero juega el duelo, o sáltalo")
         p["turno"] = self._equipo(datos)
         self.intentos = 0
         p["taches"], p["robo"] = 0, False
+        if all(r["abierta"] for r in p["respuestas"]):  # el duelo destapó todo
+            return self._ganar(p["turno"])
         self._suena("clic")
 
     def do_abrir(self, datos):
@@ -240,6 +254,11 @@ class Juego:
             self._suena("revelar")
             return
         p["pozo"] += r["puntos"]
+        if p["duelo"]:
+            popular = r["puntos"] == max(x["puntos"] for x in p["respuestas"])
+            p["duelo"] = "segunda" if p["duelo"] == "primera" and not popular else None
+            self._suena("correcto")
+            return
         completo = all(x["abierta"] for x in p["respuestas"])
         if p["robo"] or completo:
             self._ganar(p["turno"])
@@ -251,6 +270,10 @@ class Juego:
         if p["ganador"] is not None:
             raise ValueError("La ronda ya terminó")
         if self._falta_equipo(p):
+            return
+        if p["duelo"]:  # en el duelo, fallar no cuenta como tache
+            p["duelo"] = "segunda" if p["duelo"] == "primera" else None
+            self._suena("tache1")
             return
         if p["robo"]:  # falló el robo: gana el equipo original
             self._ganar(1 - p["turno"], "tache_robo")
@@ -270,7 +293,7 @@ class Juego:
     def _ganar(self, equipo, sonido="ronda"):
         p = self.e["pregunta"]
         self.e["equipos"][equipo]["puntos"] += p["pozo"] * p["mult"]
-        p["ganador"] = equipo
+        p["ganador"], p["duelo"] = equipo, None
         self._suena(sonido)
 
     def do_mult(self, datos):

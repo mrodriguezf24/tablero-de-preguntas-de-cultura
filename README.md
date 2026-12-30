@@ -27,11 +27,12 @@ Cada sesión tiene sus propios enlaces y no cambian entre partidas. Si el de con
 ## Cómo se juega
 
 1. Elige una categoría, o **Todos los temas** para revolver preguntas de todas.
-2. Muestra la pregunta y selecciona el equipo que contestó primero. Mientras no haya equipo, las respuestas y las taches están bloqueadas; al tercer intento aparece un recordatorio.
-3. Destapa las respuestas correctas y marca las taches.
-4. Con tres taches, el otro equipo puede robar los puntos con una respuesta.
-5. **Siguiente** se desbloquea al terminar la ronda: con todas las respuestas destapadas o después del robo. Para saltarte una pregunta, usa "Dar los puntos en juego a" en "Más opciones" del celular.
-6. La penúltima ronda vale doble y la última triple. Se puede cambiar desde el celular.
+2. Muestra la pregunta y juega el **duelo**: destapa lo que diga el primer equipo o marca "No está". Si no fue la más popular, le toca al otro equipo. **Saltar duelo** (tecla `D`) lo omite.
+3. Elige qué equipo inicia la ronda. Mientras no haya equipo, las respuestas y las taches están bloqueadas. Lo destapado en el duelo ya suma a los puntos en juego.
+4. Destapa las respuestas correctas y marca las taches.
+5. Con tres taches, el otro equipo puede robar los puntos con una respuesta.
+6. **Siguiente** se desbloquea al terminar la ronda: con todas las respuestas destapadas o después del robo. Para saltarte una pregunta, usa "Dar los puntos en juego a" en "Más opciones" del celular.
+7. La penúltima ronda vale doble y la última triple. Se puede cambiar desde el celular.
 
 Para cambiar un nombre, toca el equipo en el menú del celular. **Aplausos** (tecla `A`) los pone cuando quieras.
 

@@ -44,3 +44,7 @@ details { background: #1b051e; border-radius: 12px; padding: 14px; } summary { f
 #hoja label { grid-column: 1 / -1; font: 400 24px/1.1 var(--titulo); color: var(--cempa); }
 #hoja input { font-size: 22px; min-height: 58px; min-width: 0; color: var(--crema); background: var(--noche); border-color: var(--cempa); -webkit-appearance: none; appearance: none; }
 #hoja .principal, #cancelar { grid-column: 1 / -1; }
+#elige { position: fixed; inset: 0; z-index: 25; background: #1b051ee6; display: grid; padding: 16px; overflow: auto; }
+#elige > div { margin: auto; width: min(100%, 480px); display: grid; gap: 14px; background: var(--noche); border: 2px solid var(--cempa); border-radius: 18px; padding: 24px 18px; text-align: center; }
+#elige h2 { font: 400 26px/1.15 var(--titulo); color: var(--crema); margin: 0 0 4px; text-wrap: balance; }
+#elige .principal { min-height: 72px; overflow-wrap: anywhere; }

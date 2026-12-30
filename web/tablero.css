@@ -11,6 +11,9 @@ body::before { /* rayos de feria */
 #papel svg:nth-child(2n) { animation-duration: 6.5s; animation-direction: alternate-reverse; }
 @keyframes mecer { from { transform: skewX(-2.5deg); } to { transform: skewX(2.5deg) scaleY(.96); } }
 
+/* Se puede desplazar si la pantalla es muy chica, pero sin barra a la vista. */
+.escena, .capa, #salida, #lista-categorias { scrollbar-width: none; }
+.escena::-webkit-scrollbar, .capa::-webkit-scrollbar, #salida::-webkit-scrollbar, #lista-categorias::-webkit-scrollbar { display: none; }
 .escena { position: fixed; inset: 0; overflow: hidden auto; padding: calc(var(--u) * 8) calc(var(--u) * 4) calc(var(--u) * 2.4); }
 .grande {
   font: 400 calc(var(--u) * 3)/1 var(--titulo); padding: .62em 1.1em .7em; border-radius: .4em;
@@ -26,10 +29,10 @@ nav button:hover, nav a:hover, .mandos button:hover, header button:hover { backg
 /* menú */
 #menu { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 5); max-width: calc(var(--u) * 96); margin: auto; }
 .portada { display: grid; justify-items: start; gap: calc(var(--u) * 2.2); min-width: 0; }
-h1 { font: 400 calc(var(--u) * 6.6)/.98 var(--titulo); display: grid; text-shadow: 0 .055em 0 var(--noche); }
+h1 { font: 400 calc(var(--u) * 6.3)/.98 var(--titulo); display: grid; text-shadow: 0 .055em 0 var(--noche); }
 h1 .cien { font-size: 2.35em; line-height: .82; color: var(--cempa); }
 nav { display: flex; flex-wrap: wrap; gap: .5em; white-space: nowrap; }
-.boleto { background: var(--crema); color: var(--noche); padding: calc(var(--u) * 2.4); border-radius: calc(var(--u) * 1.4); text-align: center; display: grid; gap: .8em; justify-items: center; width: calc(var(--u) * 33); }
+.boleto { background: var(--crema); color: var(--noche); padding: calc(var(--u) * 2) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 1.4); text-align: center; display: grid; gap: .7em; justify-items: center; width: calc(var(--u) * 33); }
 .boleto h2 { font: 400 calc(var(--u) * 2.1)/1.1 var(--titulo); }
 #qr { width: calc(var(--u) * 25); aspect-ratio: 1; background: #fff; border-radius: 8px; }
 #qr svg, #qr-ayuda svg { width: 100%; height: 100%; display: block; }
@@ -135,6 +138,7 @@ kbd, #ayuda dt { font: 800 1em var(--texto); background: var(--noche); color: va
 }
 @keyframes entrar { from { transform: scale(.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sin-equipo .equipo, #falta-equipo { animation: none; } }
+.en-duelo [data-accion="siguiente"], #juego:not(.en-duelo) [data-accion="saltar"] { display: none; }
 .ronda-abierta [data-accion="siguiente"] { cursor: not-allowed; opacity: .4; }
 
 #compartir .boleto { width: calc(var(--u) * 52); gap: 1em; font-size: calc(var(--u) * 1.8); line-height: 1.4; }

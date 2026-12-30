@@ -18,6 +18,7 @@ class Reglas(unittest.TestCase):
         # orden fijo para las cuentas
         self.j.e["cola"] = [dict(p, tema="Prueba") for p in CAT["preguntas"]]
         self.j._poner_ronda(1)
+        self.a("saltar")
 
     def a(self, tipo, **d):
         self.j.accion(tipo, d)
@@ -66,13 +67,14 @@ class Reglas(unittest.TestCase):
         self.assertEqual(self.j.e["pregunta"]["pozo"], 40)
 
     def test_cada_ronda_pide_equipo(self):
-        self.a("asignar", equipo=0); self.a("siguiente"); self.a("abrir", i=0)
+        self.a("asignar", equipo=0); self.a("siguiente"); self.a("saltar"); self.a("abrir", i=0)
         self.assertEqual(self.j.e["pregunta"]["pozo"], 0)
 
     def test_doble_y_triple(self):
         self.assertEqual(self.j.e["pregunta"]["mult"], 1)
         self.a("asignar", equipo=0); self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 2)
         self.a("asignar", equipo=0); self.a("siguiente"); self.assertEqual(self.j.e["pregunta"]["mult"], 3)
+        self.a("saltar")
         self.a("turno", equipo=1); self.a("abrir", i=0); self.a("abrir", i=1)
         self.assertEqual(self.puntos(), [0, 51])
         self.a("siguiente"); self.assertEqual(self.j.e["fase"], "final")
@@ -98,6 +100,36 @@ class Reglas(unittest.TestCase):
             self.a("abrir", i=i)
         self.a("siguiente")
         self.assertEqual(self.j.e["ronda"], 2)
+
+    def duelo(self, *jugadas):
+        self.j._poner_ronda(1)
+        for i in jugadas:
+            self.a("tache") if i is None else self.a("abrir", i=i)
+        return self.j.e["pregunta"]["duelo"]
+
+    def test_duelo(self):
+        self.assertIsNone(self.duelo(0))  # la más popular: ya no contesta el otro
+        self.assertEqual(self.duelo(1), "segunda")
+        self.assertEqual(self.duelo(None), "segunda")
+        for jugadas in ((1, 0), (1, 2), (1, None), (None, 2), (None, None)):
+            self.assertIsNone(self.duelo(*jugadas))
+        with self.assertRaises(ValueError):
+            self.duelo(1)
+            self.a("turno", equipo=0)
+
+    def test_despues_del_duelo_se_elige_equipo(self):
+        self.duelo(1, None)
+        p = self.j.e["pregunta"]
+        self.assertEqual((p["pozo"], p["taches"], p["turno"]), (30, 0, None))
+        self.a("abrir", i=0)
+        self.assertFalse(self.j.e["pregunta"]["respuestas"][0]["abierta"])  # bloqueado hasta elegir
+        self.a("turno", equipo=1); self.a("abrir", i=0); self.a("abrir", i=2)
+        self.assertEqual(self.puntos(), [0, 80])
+
+    def test_duelo_que_destapa_todo(self):
+        self.a("asignar", equipo=0); self.a("siguiente")
+        self.a("abrir", i=1); self.a("abrir", i=0); self.a("turno", equipo=1)
+        self.assertEqual(self.puntos(), [0, 110])
 
     def test_acciones_invalidas(self):
         for tipo, d in (("nada", {}), ("abrir", {"i": 99}), ("abrir", {}), ("turno", {"equipo": 7}), (None, {})):
