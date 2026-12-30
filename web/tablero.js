@@ -19,7 +19,7 @@ let efectos = [];
 let musicaNodo = null;
 
 async function cargarSonidos() {
-  const nombres = ["menu", "entrada", "pregunta", "correcto", "revelar", "tache", "robo", "ronda", "gana", "aplauso", "clic"];
+  const nombres = ["menu", "entrada", "pregunta", "correcto", "revelar", "tache", "robo", "ronda", "gana", "aplauso", "ovacion", "clic"];
   await Promise.all(nombres.map(async (n) => {
     try {
       const r = await fetch(`/sonidos/${n}`);
@@ -29,36 +29,55 @@ async function cargarSonidos() {
   ajustarMusica();
 }
 
+const MUSICA = ["entrada", "ronda", "gana"]; // lo que también se calla al quitar la música
+
 function tocar(nombre, retraso = 0, cortar = false) {
   if (!pistas[nombre] || audio.state !== "running") return;
   if (cortar) callar();
+  if (MUSICA.includes(nombre) && estado && !estado.musica) return;
   const n = audio.createBufferSource();
   n.buffer = pistas[nombre];
   n.connect(volumen);
   n.start(audio.currentTime + retraso);
   if (cortar || retraso) efectos.push(n);
+  if (nombre === "clic") return;
+  // La música de fondo se calla mientras suene algo y regresa cuando termina lo último.
+  sonando.add(n);
+  n.onended = () => { sonando.delete(n); ajustarMusica(); };
+  ajustarMusica();
 }
 
 function callar() {
-  efectos.forEach((n) => n.stop());
+  efectos.forEach((n) => { sonando.delete(n); n.stop(); });
   efectos = [];
+  ajustarMusica();
 }
 
+const sonando = new Set();
+const FONDO = { menu: 0.5, categorias: 0.5, juego: 0.14, final: 0.14 };
+
 function ajustarMusica() {
-  const debe = estado && estado.musica && ["menu", "categorias"].includes(estado.fase) && audio.state === "running" && pistas.menu;
-  if (debe && !musicaNodo) {
+  const nivel = estado && estado.musica && audio.state === "running" && pistas.menu ? FONDO[estado.fase] || 0 : 0;
+  if (nivel && !musicaNodo) {
     const g = audio.createGain();
-    g.gain.value = 0.55;
+    g.gain.value = 0;
     const n = audio.createBufferSource();
     n.buffer = pistas.menu;
     n.loop = true;
     n.connect(g).connect(volumen);
     n.start();
-    musicaNodo = { n, g };
-  } else if (!debe && musicaNodo) {
-    musicaNodo.g.gain.setTargetAtTime(0, audio.currentTime, 0.15);
-    musicaNodo.n.stop(audio.currentTime + 0.8);
-    musicaNodo = null;
+    musicaNodo = { n, g, meta: 0 };
+  }
+  if (musicaNodo) {
+    const meta = sonando.size ? 0 : nivel;
+    if (meta !== musicaNodo.meta) {
+      musicaNodo.meta = meta;
+      musicaNodo.g.gain.setTargetAtTime(meta, audio.currentTime, meta ? 0.35 : 0.06);
+    }
+    if (!nivel) {
+      musicaNodo.n.stop(audio.currentTime + 0.5);
+      musicaNodo = null;
+    }
   }
   $("#activar-sonido").hidden = audio.state === "running";
 }
@@ -88,7 +107,7 @@ function reaccionar(tipo) {
   if (tipo === "ronda") { callar(); tocar("correcto"); tocar("ronda", 0.7); return tocar("aplauso", 1.9); }
   // Los sonidos largos cortan al anterior, y una pregunta nueva corta los aplausos.
   tocar(tipo, 0, ["entrada", "gana", "aplauso", "pregunta"].includes(tipo));
-  if (tipo === "gana") tocar("aplauso", 3);
+  if (tipo === "gana") tocar(pistas.ovacion ? "ovacion" : "aplauso", 3);
 }
 
 // ---------- pintar ----------
@@ -112,6 +131,9 @@ function pintar(e) {
     if (ultimoEvento !== null && e.evento.tipo) reaccionar(e.evento.tipo);
     ultimoEvento = e.evento.id;
   }
+  poner("#btn-musica", e.musica ? "Música: sí" : "Música: no");
+  $("#musica-juego").classList.toggle("apagada", !e.musica);
+  if (antes && antes.musica && !e.musica) callar();
   ajustarMusica();
   document.querySelectorAll(".confeti").forEach((c) => e.fase !== "final" && c.remove());
   if (e.fase === "menu") pintarMenu(e);
@@ -124,7 +146,6 @@ function pintar(e) {
 function pintarMenu(e) {
   poner("#titulo-qr", `Sesión ${e.sala}: control en tu celular`);
   poner("#aviso-celular", e.espectador ? "La partida está por empezar" : "Inicia la partida desde el celular");
-  poner("#btn-musica", e.musica ? "Música: sí" : "Música: no");
   const q = $("#qr-estado");
   q.textContent = enlaces.length ? (enlaces[red].startsWith("https") ? "Escanéalo con la cámara. Funciona con cualquier internet." : "Escanéalo con la cámara. El celular debe estar en la misma red Wi-Fi.") : "Conecta esta computadora a una red Wi-Fi para usar el celular.";
 }
@@ -273,10 +294,10 @@ const teclas = {
   },
   juego: {
     escape: () => preguntarSalida(),
-    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), d: () => accion("saltar"), p: () => accion("pregunta"), a: () => accion("sonido", { tipo: "aplauso" }),
+    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), d: () => accion("saltar"), p: () => accion("pregunta"), a: () => accion("sonido", { sonido: "aplauso" }),
     arrowleft: () => accion("turno", { equipo: 0 }), arrowright: () => accion("turno", { equipo: 1 }),
   },
-  final: { a: () => accion("sonido", { tipo: "aplauso" }), enter: () => accion("elegir"), escape: () => accion("menu"), z: () => accion("deshacer") },
+  final: { a: () => accion("sonido", { sonido: "aplauso" }), enter: () => accion("elegir"), escape: () => accion("menu"), z: () => accion("deshacer") },
 };
 
 addEventListener("keydown", (ev) => {

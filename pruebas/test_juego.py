@@ -131,6 +131,11 @@ class Reglas(unittest.TestCase):
         self.a("abrir", i=1); self.a("abrir", i=0); self.a("turno", equipo=1)
         self.assertEqual(self.puntos(), [0, 110])
 
+    def test_sonidos_a_mano(self):
+        for s in ("aplauso", "entrada", "silencio"):
+            self.j.accion("sonido", {"tipo": "sonido", "sonido": s})  # así llega del navegador
+            self.assertEqual(self.j.evento["tipo"], s)
+
     def test_acciones_invalidas(self):
         for tipo, d in (("nada", {}), ("abrir", {"i": 99}), ("abrir", {}), ("turno", {"equipo": 7}), (None, {})):
             with self.assertRaises(ValueError):

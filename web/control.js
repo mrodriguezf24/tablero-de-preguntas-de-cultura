@@ -49,9 +49,15 @@ $("#hoja").onsubmit = (ev) => {
 $("#borrar").onclick = () => { $("#nombre").value = ""; $("#nombre").focus(); };
 $("#cancelar").onclick = cerrarHoja;
 
+function musica(e) {
+  const b = [manda(e.musica ? "Quitar música" : "Poner música", "", "musica")];
+  if (e.musica) b.push(manda("Música de presentación", "", "sonido", { sonido: "entrada" }));
+  return b;
+}
+
 function escenaMenu(e) {
   return [crear("h1", "", `Control de la sesión ${numSala}`), manda("Iniciar partida", "principal", "elegir"), crear("h2", "", "Nombres de los equipos"), nombres(e),
-    fila(manda(e.musica ? "Quitar música" : "Poner música", "", "musica"), manda("Tocar entrada", "", "sonido", { tipo: "entrada" }))];
+    fila(...musica(e))];
 }
 
 function escenaCategorias(e) {
@@ -100,7 +106,7 @@ function escenaJuego(e) {
       crear("h2", "", "Dar los puntos en juego a"), fila(...e.equipos.map((q, i) => manda(q.nombre, "", "asignar", { equipo: i }))));
   }
   mas.append(crear("h2", "", "Corregir marcador"), ...e.equipos.map((q, i) => fila(crear("b", "", q.nombre), manda("−5", "", "ajustar", { equipo: i, delta: -5 }), manda("+5", "", "ajustar", { equipo: i, delta: 5 }))),
-    crear("h2", "", "Sonidos"), fila(...[["Entrada", "entrada"], ["Silencio", "silencio"]].map(([t, tipo]) => manda(t, "", "sonido", { tipo }))),
+    crear("h2", "", "Sonidos"), fila(...musica(e)), manda("Callar lo que está sonando", "", "sonido", { sonido: "silencio" }),
     crear("h2", "", "Equipos"), nombres(e),
     crear("h2", "", "Partida"), manda("Terminar y ver ganador", "", "terminar"));
 
@@ -123,14 +129,14 @@ function escenaJuego(e) {
     hoja.append(caja);
     elige.push(hoja);
   }
-  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { tipo: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", () => preguntarSalida()), barra, ...elige];
+  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { sonido: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", () => preguntarSalida()), barra, ...elige];
 }
 
 function escenaFinal(e) {
   const [a, b] = e.equipos;
   return [crear("h1", "", a.puntos === b.puntos ? "Empate" : `Ganó ${(a.puntos > b.puntos ? a : b).nombre}`),
     ...e.equipos.map((q) => { const d = crear("div", "info", q.nombre); d.append(crear("b", "", q.puntos)); return d; }),
-    manda("Otra partida", "principal", "elegir"), fila(manda("Aplausos", "", "sonido", { tipo: "aplauso" }), manda("Ir al menú", "", "menu")), manda("Deshacer", "", "deshacer")];
+    manda("Otra partida", "principal", "elegir"), fila(manda("Aplausos", "", "sonido", { sonido: "aplauso" }), manda("Ir al menú", "", "menu")), manda("Deshacer", "", "deshacer")];
 }
 
 let ultimoEvento = null;

@@ -1,7 +1,7 @@
 Pon aquí tus propios audios para reemplazar los incluidos (.mp3, .wav, .ogg o .m4a).
 Usa exactamente estos nombres:
 
-menu      música de fondo del menú (se repite)
+menu      música de fondo (se repite; bajita durante el juego)
 entrada   inicio de la partida
 pregunta  aparece la pregunta
 correcto  respuesta correcta
@@ -11,6 +11,7 @@ ronda     un equipo gana la ronda
 gana      final de la partida
 revelar   se destapa una respuesta que faltó
 aplauso   aplausos
+ovacion   aplausos de la final (si falta, suena aplauso)
 clic      botones
 
 Recarga el tablero después de copiarlos. Esta carpeta no se sube a GitHub.

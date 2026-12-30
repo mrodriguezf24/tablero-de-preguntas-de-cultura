@@ -75,6 +75,8 @@ Los puntos de las preguntas incluidas son inventados, no vienen de una encuesta 
 
 La música y los efectos son originales y se generan con `herramientas/generar_sonidos.py`, menos los aplausos, que son una grabación real de uso libre (`licencias/aplausos.txt`). Para usar los tuyos, sigue `sonidos/mios/LEEME.txt`.
 
+La música de fondo suena normal en el menú y bajita durante el juego, y se calla mientras suene otra cosa. La tecla `M`, el botón ♪ del tablero o **Quitar música** en el celular apagan toda la música; la campana, los aplausos y las taches siguen.
+
 ## Archivos
 
 - `juego.py`: reglas. `sala.py`: sesiones. `mando.py`: turnos de control. `servidor.py`: servidor local. `compartir.py`: enlace con Tailscale. `web/`: pantallas.

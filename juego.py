@@ -329,9 +329,9 @@ class Juego:
         self._suena("clic")
 
     def do_sonido(self, datos):
-        if datos["tipo"] not in ("entrada", "correcto", "tache1", "gana", "aplauso", "silencio"):
+        if datos["sonido"] not in ("entrada", "correcto", "tache1", "gana", "aplauso", "silencio"):
             raise ValueError("Sonido desconocido")
-        self._suena(datos["tipo"])
+        self._suena(datos["sonido"])
 
     def do_musica(self, datos):
         self.musica = not self.musica
