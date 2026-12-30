@@ -230,6 +230,13 @@ class Peticion(BaseHTTPRequestHandler):
                 if url.path == "/api/preguntas":
                     self._guardar(str(datos.get("texto", "")))
                     return self._enviar(200, {"ok": True})
+                if url.path == "/api/cerrar":
+                    pedidas = datos.get("salas")
+                    if not isinstance(pedidas, list) or any(n not in salas for n in pedidas):
+                        raise ValueError("Esa sesión no existe")
+                    for n in pedidas:
+                        salas[n].cerrar()
+                    return self._enviar(200, {"ok": True})
                 sala = self._sala(self.headers.get("X-Sala"))
                 if not sala:
                     raise ValueError("Esa sesión no existe")
@@ -258,8 +265,8 @@ class Peticion(BaseHTTPRequestHandler):
             if ruta == "/api/accion":
                 sala.difundir()
             return None
-        if not tablero.tomar(pantalla, nuevo=ruta == "/api/entrar"):
-            return "La sesión %d está ocupada" % sala.n
+        if not tablero.tomar(pantalla, nuevo=ruta == "/api/entrar" and not datos.get("volver")):
+            return "La sesión %d %s" % (sala.n, "está ocupada" if tablero.activo else "se cerró")
         if ruta == "/api/presente":
             return None
         if ruta == "/api/irse":

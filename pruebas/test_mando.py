@@ -17,7 +17,7 @@ class UnSoloCelular(unittest.TestCase):
         self.assertTrue(self.m.tomar("a"))
 
     def test_desconexion_y_regreso(self):
-        self.m.tomar("a")
+        self.m.tomar("a", nuevo=True)
         self.t = ESPERA + 1
         self.assertTrue(self.m.revisar())
         self.assertFalse(self.m.activo)
@@ -25,20 +25,24 @@ class UnSoloCelular(unittest.TestCase):
         self.assertTrue(self.m.tomar("a"))
 
     def test_otro_ocupa_el_lugar_libre(self):
-        self.m.tomar("a")
+        self.m.tomar("a", nuevo=True)
         self.t = ESPERA + 1
         self.m.revisar()
-        self.assertTrue(self.m.tomar("b"))
+        self.assertTrue(self.m.tomar("b", nuevo=True))
         self.assertFalse(self.m.tomar("a"))
 
     def test_soltar(self):
-        self.m.tomar("a")
+        self.m.tomar("a", nuevo=True)
         self.m.soltar()
         self.assertFalse(self.m.tomar("a"))  # una señal vieja no recupera el control
         self.assertTrue(self.m.tomar("a", nuevo=True))
 
+    def test_una_pagina_olvidada_no_ocupa_el_lugar(self):
+        self.assertFalse(self.m.tomar("vieja"))  # por ejemplo, tras reiniciar el servidor
+        self.assertTrue(self.m.tomar("vieja", nuevo=True))
+
     def test_pausar_da_tiempo_de_recargar(self):
-        self.m.tomar("a")
+        self.m.tomar("a", nuevo=True)
         self.m.pausar(5)
         self.t = 4
         self.assertFalse(self.m.revisar())

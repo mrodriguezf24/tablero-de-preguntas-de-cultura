@@ -267,7 +267,7 @@ $("#empezar").onclick = () => accion("elegir");
 $("#pregunta").onclick = () => accion("pregunta");
 $("#pantalla").onclick = pantallaCompleta;
 $("#ver-ayuda").onclick = () => ayuda(true);
-$("#volver-inicio").onclick = () => preguntarSalida();
+$("#volver-inicio").onclick = confirmarInicio;
 $("#ayuda").onclick = () => ayuda(false);
 document.querySelectorAll("[data-accion]").forEach((b) => (b.onclick = () => accion(b.dataset.accion)));
 document.querySelectorAll(".equipo").forEach((b) => (b.onclick = () => accion("turno", { equipo: Number(b.dataset.equipo) })));
@@ -293,7 +293,7 @@ const teclas = {
     r: () => { const s = $("#rondas"); s.selectedIndex = (s.selectedIndex + 1) % s.options.length; avisar(`${s.value} rondas`); },
   },
   juego: {
-    escape: () => preguntarSalida(),
+    escape: () => confirmarInicio(),
     x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), d: () => accion("saltar"), p: () => accion("pregunta"), a: () => accion("sonido", { sonido: "aplauso" }),
     arrowleft: () => accion("turno", { equipo: 0 }), arrowright: () => accion("turno", { equipo: 1 }),
   },
@@ -303,6 +303,12 @@ const teclas = {
 addEventListener("keydown", (ev) => {
   if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
   const t = ev.key.toLowerCase();
+  if (saliendo()) {
+    if (t === "escape" || t === "n") preguntarSalida(false);
+    else if (t === "s") $("#salida-si").click();
+    else if (t.startsWith("arrow")) (document.activeElement === $("#salida-no") ? $("#salida-si") : $("#salida-no")).focus();
+    return;
+  }
   if (!estado) {
     const b = $("#sesiones").hidden ? null : $(`#lista-sesiones [data-sala="${t}"]`);
     return b && !b.disabled ? b.click() : t === "f" && pantallaCompleta();
@@ -312,12 +318,6 @@ addEventListener("keydown", (ev) => {
   if (conCelular()) {
     if (t === "c") pedir("/api/soltar", {}).then(() => avisar("Ahora controlas con el teclado"));
     else if (t.length === 1 || t === "enter" || t.startsWith("arrow")) avisar("El celular tiene el control. Tecla C para usar el teclado");
-    return;
-  }
-  if (saliendo()) {
-    if (t === "escape" || t === "n") preguntarSalida(false);
-    else if (t === "s") $("#salida-si").click();
-    else if (t.startsWith("arrow")) (document.activeElement === $("#salida-no") ? $("#salida-si") : $("#salida-no")).focus();
     return;
   }
   if (!$("#compartir").hidden) { if (t === "escape") $("#compartir").hidden = true; return; }
@@ -379,12 +379,26 @@ function mostrarSesiones() {
   listarSesiones();
 }
 
+let abiertas = [];
+function cerrarSesiones(cuales, titulo) {
+  confirmar(titulo, "Quien esté jugando ahí sale de la sesión y su partida se pierde.", "Sí, cerrar", "No, dejarla así", async () => {
+    try {
+      await pedir("/api/cerrar", { salas: cuales });
+      avisar(cuales.length > 1 ? "Sesiones cerradas" : "Sesión cerrada");
+    } catch (e) { avisar(e.codigo ? e.message : "Sin conexión con el servidor"); }
+    listarSesiones();
+  });
+}
+$("#cerrar-todas").onclick = () => cerrarSesiones(abiertas, "¿Cerrar todas las sesiones?");
+
 async function listarSesiones() {
   clearTimeout(relojSesiones);
   if ($("#sesiones").hidden) return;
   try {
     const { salas, anfitrion } = await pedir("/api/salas");
     const texto = JSON.stringify([salas, anfitrion]);
+    abiertas = salas.filter((s) => s.ocupada || s.jugando).map((s) => s.n);
+    $("#cerrar-todas").hidden = !anfitrion || !abiertas.length;
     if (!$("#sesiones").hidden && $("#lista-sesiones").dataset.v !== texto) {
       $("#lista-sesiones").dataset.v = texto;
       $("#lista-sesiones").replaceChildren(...salas.map((s) => tarjetaDeSesion(s, anfitrion)));
@@ -403,11 +417,19 @@ function tarjetaDeSesion(s, anfitrion) {
   b.disabled = s.ocupada || !anfitrion;
   b.onclick = () => entrar(s.n);
   d.append(b);
+  const pie = crear("div", "pie");
   if (s.ocupada) {
     const v = crear("button", "mirar", "Solo ver");
     v.onclick = () => mirar(s.n);
-    d.append(v);
+    pie.append(v);
   }
+  if (anfitrion && (s.ocupada || s.jugando)) {
+    const c = crear("button", "mirar", "Cerrar");
+    c.setAttribute("aria-label", `Cerrar la sesión ${s.n}`);
+    c.onclick = () => cerrarSesiones([s.n], `¿Cerrar la sesión ${s.n}?`);
+    pie.append(c);
+  }
+  if (pie.children.length) d.append(pie);
   return d;
 }
 
@@ -418,15 +440,16 @@ function abrirSesion(n) {
   $("#lista-sesiones").dataset.v = "";
 }
 
-async function entrar(n) {
+async function entrar(n, volver = false) {
   abrirSesion(n);
   alRecibir = (e) => {
     if (!e.sin_sala) return pintar(e);
     mostrarSesiones();
-    avisar("Esta sesión se abrió en otra pantalla");
+    preguntarSalida(false);
+    avisar("Esta sesión se cerró. Elige una para jugar");
   };
   try {
-    await pedir("/api/entrar", {});
+    await pedir("/api/entrar", { volver });
   } catch (e) {
     mostrarSesiones();
     return avisar(e.codigo ? e.message : "Sin conexión con el servidor");
@@ -466,5 +489,5 @@ if (location.hash) history.replaceState(null, "", location.pathname);
 cargarSonidos();
 const salaPrevia = Number(enlaceSala || sessionStorage.getItem("sala"));
 if (soloMirar && salaPrevia) mirar(salaPrevia);
-else if (salaPrevia) entrar(salaPrevia);
+else if (salaPrevia) entrar(salaPrevia, !enlaceSala); // al recargar solo se vuelve si la sesión sigue siendo de esta pestaña
 else mostrarSesiones();

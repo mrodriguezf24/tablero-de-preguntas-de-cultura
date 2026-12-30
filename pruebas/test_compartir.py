@@ -49,7 +49,7 @@ class Permisos(unittest.TestCase):
         for host in ("juego.ejemplo.ts.net", "localhost", "127.0.0.1"):
             for ruta, datos in (("/api/accion", {"tipo": "elegir"}), ("/api/tomar", {"nuevo": True}), ("/api/soltar", {}),
                                 ("/api/preguntas", {"texto": "# X"}), ("/api/preguntas", None), ("/api/enlaces?s=1", None),
-                                ("/api/entrar", {}), ("/api/salir", {}), ("/api/eventos?s=1&tablero=abc", None),
+                                ("/api/entrar", {}), ("/api/salir", {}), ("/api/cerrar", {"salas": [1]}), ("/api/eventos?s=1&tablero=abc", None),
                                 ("/api/eventos?s=1&control=abc", None)):
                 self.assertEqual(self.pedir(self.remoto, ruta, datos, Host=host, X_Control="abc", X_Tablero="abc")[0], 403, (host, ruta))
         self.assertEqual(self.pedir(self.remoto, "/api/enlaces?s=1", X_Clave="otra")[0], 403)
@@ -60,9 +60,11 @@ class Permisos(unittest.TestCase):
 
     def test_con_clave_si(self):
         self.assertEqual(self.pedir(self.remoto, "/api/enlaces?s=1", X_Clave=CLAVE)[0], 200)
+        self.pedir(self.remoto, "/api/entrar", {}, X_Clave=CLAVE, X_Sala="3", X_Tablero="z")
         self.assertEqual(self.pedir(self.remoto, "/api/accion", {"tipo": "elegir"}, X_Clave=CLAVE, X_Sala="3", X_Tablero="z")[0], 200)
 
     def test_el_espectador_no_recibe_respuestas_tapadas(self):
+        self.pedir(self.local, "/api/entrar", {}, X_Tablero="t")
         self.pedir(self.local, "/api/accion", {"tipo": "iniciar", "categoria": "comida"}, X_Tablero="t")
         self.pedir(self.local, "/api/accion", {"tipo": "turno", "equipo": 0}, X_Tablero="t")
         p = servidor.salas[1].juego.e["pregunta"]
@@ -90,6 +92,20 @@ class Permisos(unittest.TestCase):
         self.assertEqual(ir("/api/salir", "a"), 200)
         self.assertEqual(ir("/api/entrar", "b"), 200)
         self.assertEqual(ir("/api/entrar", "a", sala="9"), 400)
+
+    def test_cerrar_una_sesion_olvidada(self):
+        def ir(ruta, datos=None, quien="olvidada"):
+            return self.pedir(self.local, ruta, datos or {}, X_Sala="3", X_Tablero=quien)[0]
+        ir("/api/entrar"); ir("/api/accion", {"tipo": "iniciar", "categoria": "comida"})
+        self.assertEqual(ir("/api/cerrar", {"salas": [9]}, "otra"), 400)
+        self.assertEqual(ir("/api/cerrar", {"salas": [3]}, "otra"), 200)
+        r = servidor.salas[3].resumen()
+        self.assertEqual((r["ocupada"], r["jugando"]), (False, False))
+        self.assertEqual(ir("/api/presente"), 409)  # la página olvidada no la vuelve a ocupar
+        self.assertEqual(ir("/api/entrar", {"volver": True}), 409)
+        self.assertFalse(servidor.salas[3].tablero.activo)
+        self.assertEqual(ir("/api/entrar"), 200)
+        ir("/api/salir")
 
     def test_el_celular_recibe_el_estado_en_cada_respuesta(self):
         def cel(ruta, datos):

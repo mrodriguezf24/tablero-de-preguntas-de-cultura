@@ -48,6 +48,14 @@ class Sala:
         self.tablero.soltar()
         self.celular.soltar()
 
+    def cerrar(self):
+        """Saca a quien esté y borra la partida: la sesión queda como recién abierta."""
+        self.salir()
+        usadas = self.juego.usadas
+        self.juego = Juego(self.juego.categorias)
+        self.juego.usadas = usadas  # para no repetir preguntas
+        self.difundir()
+
     def revisar(self):
         self.tablero.revisar()
         if self.celular.revisar():

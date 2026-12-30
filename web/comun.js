@@ -70,15 +70,26 @@ function accion(tipo, datos = {}) {
   return pedir("/api/accion", { ...datos, tipo }).catch((e) => avisar(e.codigo ? e.message : "Sin conexión. Intenta otra vez"));
 }
 
-// ---------- volver al inicio, con doble verificación ----------
+// ---------- doble verificación ----------
 const saliendo = () => !$("#salida").hidden;
+let alConfirmar = () => {};
+function confirmar(titulo, texto, si, no, hacer) {
+  $("#salida-titulo").textContent = titulo;
+  $("#salida-texto").textContent = texto;
+  $("#salida-si").textContent = si;
+  $("#salida-no").textContent = no;
+  alConfirmar = hacer;
+  preguntarSalida();
+}
+const confirmarInicio = () => confirmar("¿Seguro que quieres volver al inicio?", "La partida actual se pierde. Los nombres de los equipos se quedan.",
+  "Sí, volver al inicio", "No, seguir jugando", () => accion("menu"));
 function preguntarSalida(ver = true) {
   $("#salida").hidden = !ver;
   if (ver) $("#salida-no").focus({ focusVisible: false }); // Enter por accidente no saca de la partida
 }
 if ($("#salida")) {
   $("#salida-no").onclick = () => preguntarSalida(false);
-  $("#salida-si").onclick = () => { preguntarSalida(false); accion("menu"); };
+  $("#salida-si").onclick = () => { preguntarSalida(false); alConfirmar(); };
 }
 
 // Las dos mezclas al azar y después cada categoría.

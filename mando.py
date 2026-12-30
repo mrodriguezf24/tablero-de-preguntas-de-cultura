@@ -11,21 +11,18 @@ class Mando:
         self.id = None
         self.activo = False
         self.visto = 0
-        self.sueltos = set()  # aparatos a los que se les quitó el lugar
 
     def tomar(self, celular, nuevo=False):
-        """`nuevo` es True cuando la persona escanea el QR o pide el control."""
+        """`nuevo` es True cuando la persona pide el lugar: escanea el QR o abre la sesión.
+        Sin eso solo vuelve quien ya lo tenía, así una página olvidada no lo ocupa sola."""
         if not celular or (self.activo and celular != self.id):
             return False
-        if celular in self.sueltos and not nuevo:
+        if celular != self.id and not nuevo:
             return False
-        self.sueltos.discard(celular)
         self.id, self.activo, self.visto = celular, True, self.reloj()
         return True
 
     def soltar(self):
-        if self.id:
-            self.sueltos.add(self.id)
         self.id, self.activo = None, False
 
     def pausar(self, segundos):

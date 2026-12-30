@@ -46,6 +46,8 @@ Al abrir el tablero eliges una de cuatro sesiones (teclas `1` a `4`). Cada una l
 
 - Una sesión con un tablero abierto sale como **Ocupada**: nadie más puede entrar, solo verla.
 - Se libera con **Cambiar sesión** en el menú (tecla `S`), o unos segundos después de cerrar la pestaña. La partida se queda donde iba.
+- **Cerrar** (o **Cerrar todas las sesiones**) libera una sesión olvidada en otro aparato y borra su partida. Solo aparece en esta computadora o con el enlace de control, y pregunta antes.
+- Al cerrar y volver a abrir el servidor, todas empiezan libres. Las páginas que quedaron abiertas regresan a la lista de sesiones.
 - El QR es de la sesión que está en pantalla. Para pasar el celular a otra, escanea el QR de esa otra.
 
 ## Quién tiene el control

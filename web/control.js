@@ -129,7 +129,7 @@ function escenaJuego(e) {
     hoja.append(caja);
     elige.push(hoja);
   }
-  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { sonido: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", () => preguntarSalida()), barra, ...elige];
+  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { sonido: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", confirmarInicio), barra, ...elige];
 }
 
 function escenaFinal(e) {

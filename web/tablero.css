@@ -153,10 +153,12 @@ body.espectador #menu { grid-template-columns: auto; justify-content: center; }
 #sesiones h2 { font: 400 calc(var(--u) * 3)/1.1 var(--titulo); }
 #lista-sesiones { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1.4); width: min(100%, calc(var(--u) * 88)); }
 .sesion { background: var(--cempa); color: var(--noche); border-radius: calc(var(--u) * 1.2); overflow: hidden; display: grid; grid-template-rows: 1fr auto; min-height: calc(var(--u) * 13); }
-.sesion button { background: none; padding: 1em .7em; } .sesion button:first-child:hover:not(:disabled) { background: #ffbd3f; }
-.sesion button:first-child { display: grid; gap: .4em; align-content: center; opacity: 1; }
+.sesion button { background: none; padding: 1em .7em; } .sesion > button:hover:not(:disabled) { background: #ffbd3f; }
+.sesion > button { display: grid; gap: .4em; align-content: center; opacity: 1; }
 .sesion b { font: 400 calc(var(--u) * 2.7)/1 var(--titulo); } .sesion span { font-weight: 700; font-size: calc(var(--u) * 1.6); }
-.sesion.ocupada, .sesion:has(button:first-child:disabled) { background: var(--noche); color: #d9b8dc; }
+.sesion.ocupada, .sesion:has(> button:disabled) { background: var(--noche); color: #d9b8dc; }
+.sesion .pie { display: flex; gap: 1px; } .pie .mirar { flex: 1; }
+#cerrar-todas { background: var(--noche); color: var(--crema); font-weight: 700; padding: .7em 1.3em; border-radius: .6em; }
 .sesion .mirar { background: var(--noche-2); color: var(--crema); font-weight: 800; padding: .7em; } .sesion .mirar:hover { background: #5c2164; }
 #otra-sesion { display: none; }
 body.espectador #otra-sesion { display: block; position: fixed; right: calc(var(--u) * 2); bottom: calc(var(--u) * 1.4); z-index: 25; background: var(--noche); font-weight: 700; padding: .6em 1em; border-radius: .6em; opacity: .75; }
