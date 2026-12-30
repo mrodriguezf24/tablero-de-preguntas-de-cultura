@@ -61,7 +61,7 @@
   </section>
   <button id="pregunta"></button>
   <section id="tablero"></section>
-  <footer><div id="taches" aria-label="Taches"></div><p id="mensaje"></p><div class="mandos manual">
+  <footer><div class="lado"><div id="taches" aria-label="Taches"></div><div class="mandos manual"><button id="volver-inicio" title="Tecla Esc">Volver al inicio</button></div></div><p id="mensaje"></p><div class="mandos manual">
     <button data-accion="deshacer" title="Tecla Z">Deshacer</button>
     <button data-accion="tache" title="Tecla X">Tache</button>
     <button data-accion="siguiente" title="Tecla N">Siguiente</button>
@@ -92,8 +92,16 @@
     <dt>1 a 8</dt><dd>Destapar respuesta</dd><dt>X</dt><dd>Tache</dd><dt>← →</dt><dd>Elegir equipo</dd><dt>P</dt><dd>Mostrar pregunta</dd>
     <dt>N</dt><dd>Siguiente ronda</dd><dt>Z</dt><dd>Deshacer</dd><dt>Enter</dt><dd>Iniciar o elegir</dd><dt>R</dt><dd>Cambiar rondas</dd>
     <dt>A</dt><dd>Aplausos</dd><dt>S</dt><dd>Cambiar sesión, en el menú</dd>
-    <dt>Esc</dt><dd>Volver al menú</dd><dt>M</dt><dd>Música</dd><dt>F</dt><dd>Pantalla completa</dd><dt>H</dt><dd>Cerrar esta ayuda</dd>
+    <dt>Esc</dt><dd>Volver al inicio</dd><dt>M</dt><dd>Música</dd><dt>F</dt><dd>Pantalla completa</dd><dt>H</dt><dd>Cerrar esta ayuda</dd>
   </dl>
+</div>
+<div id="salida" role="alertdialog" aria-modal="true" aria-labelledby="salida-titulo" aria-describedby="salida-texto" hidden>
+  <div>
+    <h2 id="salida-titulo">¿Seguro que quieres volver al inicio?</h2>
+    <p id="salida-texto">La partida actual se pierde. Los nombres de los equipos se quedan.</p>
+    <button id="salida-no">No, seguir jugando</button>
+    <button id="salida-si">Sí, volver al inicio</button>
+  </div>
 </div>
 <button id="activar-sonido" hidden>Haz clic o presiona una tecla para activar el sonido</button>
 <script src="/web/qrcode.js"></script>

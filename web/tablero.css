@@ -89,7 +89,8 @@ nav { display: flex; flex-wrap: wrap; gap: .5em; white-space: nowrap; }
 #taches i { font: 400 calc(var(--u) * 2.6)/1 var(--titulo); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .25em; background: var(--rosa-hondo); color: #0000; }
 #taches i.on { background: var(--crema); color: var(--rojo); }
 #mensaje { font-weight: 800; font-size: calc(var(--u) * 2.1); text-align: center; }
-.mandos { display: flex; gap: .5em; justify-content: flex-end; opacity: .75; } .mandos:hover, .mandos:focus-within { opacity: 1; }
+.lado { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+.mandos { white-space: nowrap; display: flex; gap: .5em; justify-content: flex-end; opacity: .75; } .mandos:hover, .mandos:focus-within { opacity: 1; }
 
 #equis { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 2vw; pointer-events: none; }
 #equis span { font: 400 calc(var(--u) * 27)/1 var(--titulo); color: var(--rojo); -webkit-text-stroke: calc(var(--u) * .9) var(--crema); paint-order: stroke fill; animation: golpe 1.5s both; }

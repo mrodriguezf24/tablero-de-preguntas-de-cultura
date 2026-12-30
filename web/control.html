@@ -13,6 +13,14 @@
 <div id="aviso" role="status"></div>
 <div id="desconectado" hidden>Reconectando con el tablero…</div>
 <main id="app"></main>
+<div id="salida" role="alertdialog" aria-modal="true" aria-labelledby="salida-titulo" aria-describedby="salida-texto" hidden>
+  <div>
+    <h2 id="salida-titulo">¿Seguro que quieres volver al inicio?</h2>
+    <p id="salida-texto">La partida actual se pierde. Los nombres de los equipos se quedan.</p>
+    <button id="salida-no">No, seguir jugando</button>
+    <button id="salida-si">Sí, volver al inicio</button>
+  </div>
+</div>
 <form id="hoja" hidden autocomplete="off">
   <div>
     <label for="nombre" id="hoja-titulo"></label>

@@ -100,7 +100,7 @@ function escenaJuego(e) {
   mas.append(crear("h2", "", "Corregir marcador"), ...e.equipos.map((q, i) => fila(crear("b", "", q.nombre), manda("−5", "", "ajustar", { equipo: i, delta: -5 }), manda("+5", "", "ajustar", { equipo: i, delta: 5 }))),
     crear("h2", "", "Sonidos"), fila(...[["Entrada", "entrada"], ["Silencio", "silencio"]].map(([t, tipo]) => manda(t, "", "sonido", { tipo }))),
     crear("h2", "", "Equipos"), nombres(e),
-    crear("h2", "", "Partida"), fila(manda("Terminar", "", "terminar"), manda("Ir al menú", "", "menu")));
+    crear("h2", "", "Partida"), manda("Terminar y ver ganador", "", "terminar"));
 
   const barra = crear("div", "barra"), dentro = crear("div");
   const deshacer = manda("Deshacer", "", "deshacer");
@@ -111,7 +111,7 @@ function escenaJuego(e) {
   if (fin) { tache.disabled = true; tache.dataset.fijo = "1"; sig.className = "activo"; }
   dentro.append(deshacer, tache, sig);
   barra.append(dentro);
-  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { tipo: "aplauso" })), mensaje, ...respuestas, mas, barra];
+  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { tipo: "aplauso" })), mensaje, ...respuestas, mas, boton("Volver al inicio", "", () => preguntarSalida()), barra];
 }
 
 function escenaFinal(e) {
@@ -130,6 +130,7 @@ function pintar(e) {
     if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
   }
   ultimoEvento = e.evento.id;
+  if (e.fase !== "juego") preguntarSalida(false);
   $("#app").replaceChildren(...{ menu: escenaMenu, categorias: escenaCategorias, juego: escenaJuego, final: escenaFinal }[e.fase](e));
   if (cambioEscena) scrollTo(0, 0);
 }
@@ -150,6 +151,7 @@ function sinControl(titulo, texto) {
   cerrar = null;
   clearInterval(latidos);
   estado = null;
+  preguntarSalida(false);
   cerrarHoja();
   $("#desconectado").hidden = true;
   $("#app").replaceChildren(crear("h1", "", titulo), crear("p", "", texto), boton("Tomar el control", "principal", tomar));

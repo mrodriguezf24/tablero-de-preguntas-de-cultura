@@ -70,6 +70,17 @@ function accion(tipo, datos = {}) {
   return pedir("/api/accion", { ...datos, tipo }).catch((e) => avisar(e.codigo ? e.message : "Sin conexión. Intenta otra vez"));
 }
 
+// ---------- volver al inicio, con doble verificación ----------
+const saliendo = () => !$("#salida").hidden;
+function preguntarSalida(ver = true) {
+  $("#salida").hidden = !ver;
+  if (ver) $("#salida-no").focus({ focusVisible: false }); // Enter por accidente no saca de la partida
+}
+if ($("#salida")) {
+  $("#salida-no").onclick = () => preguntarSalida(false);
+  $("#salida-si").onclick = () => { preguntarSalida(false); accion("menu"); };
+}
+
 // Las dos mezclas al azar y después cada categoría.
 function opcionesDeCategoria(categorias) {
   const suma = (l) => l.reduce((s, c) => s + c.total, 0);

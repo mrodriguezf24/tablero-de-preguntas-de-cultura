@@ -106,6 +106,7 @@ function pintar(e) {
   // El foco no debe quedarse en un botón de la pantalla anterior.
   if (antes && antes.fase !== e.fase) document.activeElement.blur();
   if (e.fase !== "juego") $("#falta-equipo").hidden = true;
+  if (e.fase !== "juego" || e.celular) preguntarSalida(false);
   for (const f of ["menu", "categorias", "juego", "final"]) $("#" + f).hidden = e.fase !== f;
   if (e.evento.id !== ultimoEvento) {
     if (ultimoEvento !== null && e.evento.tipo) reaccionar(e.evento.tipo);
@@ -242,6 +243,7 @@ $("#empezar").onclick = () => accion("elegir");
 $("#pregunta").onclick = () => accion("pregunta");
 $("#pantalla").onclick = pantallaCompleta;
 $("#ver-ayuda").onclick = () => ayuda(true);
+$("#volver-inicio").onclick = () => preguntarSalida();
 $("#ayuda").onclick = () => ayuda(false);
 document.querySelectorAll("[data-accion]").forEach((b) => (b.onclick = () => accion(b.dataset.accion)));
 document.querySelectorAll(".equipo").forEach((b) => (b.onclick = () => accion("turno", { equipo: Number(b.dataset.equipo) })));
@@ -267,6 +269,7 @@ const teclas = {
     r: () => { const s = $("#rondas"); s.selectedIndex = (s.selectedIndex + 1) % s.options.length; avisar(`${s.value} rondas`); },
   },
   juego: {
+    escape: () => preguntarSalida(),
     x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), p: () => accion("pregunta"), a: () => accion("sonido", { tipo: "aplauso" }),
     arrowleft: () => accion("turno", { equipo: 0 }), arrowright: () => accion("turno", { equipo: 1 }),
   },
@@ -285,6 +288,12 @@ addEventListener("keydown", (ev) => {
   if (conCelular()) {
     if (t === "c") pedir("/api/soltar", {}).then(() => avisar("Ahora controlas con el teclado"));
     else if (t.length === 1 || t === "enter" || t.startsWith("arrow")) avisar("El celular tiene el control. Tecla C para usar el teclado");
+    return;
+  }
+  if (saliendo()) {
+    if (t === "escape" || t === "n") preguntarSalida(false);
+    else if (t === "s") $("#salida-si").click();
+    else if (t.startsWith("arrow")) (document.activeElement === $("#salida-no") ? $("#salida-si") : $("#salida-no")).focus();
     return;
   }
   if (!$("#compartir").hidden) { if (t === "escape") $("#compartir").hidden = true; return; }

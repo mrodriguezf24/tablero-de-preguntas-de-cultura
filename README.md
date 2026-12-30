@@ -35,6 +35,8 @@ Cada sesión tiene sus propios enlaces y no cambian entre partidas. Si el de con
 
 Para cambiar un nombre, toca el equipo en el menú del celular. **Aplausos** (tecla `A`) los pone cuando quieras.
 
+**Volver al inicio** (tecla `Esc`) deja la partida a medias, por ejemplo si solo estás probando. Antes pregunta si estás seguro.
+
 **Deshacer** corrige cualquier toque equivocado.
 
 ## Sesiones

@@ -17,4 +17,11 @@ button:disabled { cursor: default; opacity: .4; }
   max-width: 90vw; padding: 12px 20px; border-radius: 12px; background: var(--crema); color: var(--noche);
   font-weight: 700; transition: transform .25s; box-shadow: 0 6px 24px #0006;
 }
+#salida { position: fixed; inset: 0; z-index: 45; background: #1b051eee; display: grid; padding: 16px; overflow: auto; }
+#salida > div { margin: auto; width: min(100%, 34em); background: var(--crema); color: var(--noche); border-radius: 18px; padding: 28px 24px; display: grid; gap: 16px; text-align: center; font-size: clamp(17px, 1.6vw, 34px); }
+#salida h2 { font: 400 1.6em/1.15 var(--titulo); color: var(--noche); margin: 0; text-wrap: balance; }
+#salida p { font-weight: 600; line-height: 1.4; color: inherit; }
+#salida button { min-height: 3.2em; padding: .7em 1em; border-radius: 12px; font-weight: 800; background: var(--cempa); color: var(--noche); }
+#salida #salida-si { background: var(--noche); color: var(--crema); }
+#salida :focus-visible { outline-color: var(--rosa); }
 #aviso.visible { transform: translate(-50%, 0); }
