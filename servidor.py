@@ -16,25 +16,23 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import compartir
-from juego import Juego, cargar_categorias, leer_categoria
-from mando import Mando
+from juego import cargar_categorias, leer_categoria
+from sala import CONTROL, TABLERO, TOTAL, VER, Sala
 
 RAIZ = Path(__file__).resolve().parent
 WEB, SONIDOS, PREGUNTAS = RAIZ / "web", RAIZ / "sonidos", RAIZ / "preguntas"
 ARCHIVO_CLAVE = RAIZ / "datos" / "clave.txt"
 CLAVE = ""
-ESPECTADOR = "espectador"
 MAX_ESPECTADORES = 80
 PAGINAS = {"/": "tablero.html", "/control": "control.html", "/preguntas": "preguntas.html"}
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("text/javascript", ".js")
 
 candado = threading.RLock()
-clientes = {}  # cola -> id del celular, None si es el tablero, o ESPECTADOR
+salas = {}  # número -> Sala
 enlace_publico = None  # https://… mientras Tailscale comparte el juego
-mando = Mando()
-juego = None
 PUERTO = 0
+SIN_PERMISO = "Escanea de nuevo el código QR del tablero"
 
 
 def leer_clave():
@@ -65,22 +63,9 @@ def direcciones():
     return [ip for ip in dict.fromkeys(ips) if not ip.startswith("127.")]
 
 
-def estado():
-    e = juego.publico()
-    e["celular"] = mando.activo
-    e["compartido"] = enlace_publico is not None
-    return json.dumps(e, ensure_ascii=False)
-
-
-def difundir():
-    with candado:
-        texto = estado()
-        espectador = json.dumps(juego.para_espectador(), ensure_ascii=False)
-        for cola, celular in list(clientes.items()):
-            if celular == ESPECTADOR:
-                cola.put(espectador)
-            else:
-                cola.put(texto if celular in (None, mando.id) else json.dumps({"sin_control": True}))
+def crear_salas(categorias):
+    salas.clear()
+    salas.update((n, Sala(n, categorias)) for n in range(1, TOTAL + 1))
 
 
 def publicar(enlace):
@@ -88,7 +73,6 @@ def publicar(enlace):
     global enlace_publico
     with candado:
         enlace_publico = enlace
-        difundir()
     if enlace:
         print("\n  ¡Compartido! Funciona desde cualquier lado mientras esta ventana siga abierta.")
         print("  Para que otros vean el tablero:  %s" % enlace)
@@ -97,12 +81,12 @@ def publicar(enlace):
 
 
 def vigilar():
-    """Devuelve el control al teclado cuando el celular deja de dar señales."""
+    """Libera sesiones y controles que dejaron de dar señales."""
     while True:
         time.sleep(1)
         with candado:
-            if mando.revisar():
-                difundir()
+            for sala in salas.values():
+                sala.revisar()
 
 
 class Peticion(BaseHTTPRequestHandler):
@@ -159,34 +143,46 @@ class Peticion(BaseHTTPRequestHandler):
                     if (carpeta / (m.group(1) + ext)).is_file():
                         return self._archivo(carpeta / (m.group(1) + ext))
             return self._enviar(404, {"error": "No existe"})
-        if ruta == "/api/eventos":
-            celular = consulta.get("control", [None])[0]
-            if self._autorizado(consulta):
-                return self._eventos(celular)
-            if celular is None:
-                return self._eventos(ESPECTADOR)
-        if ruta.startswith("/api/"):
-            if not self._autorizado(consulta):
-                return self._enviar(403, {"error": "Escanea de nuevo el código QR del tablero"})
-            if ruta == "/api/enlaces":
-                bases = ["http://%s:%d" % (ip, PUERTO) for ip in direcciones()]
-                if enlace_publico:
-                    bases.insert(0, enlace_publico)
-                return self._enviar(200, {
-                    "control": ["%s/control#%s" % (b, CLAVE) for b in bases],
-                    "ver": enlace_publico,
-                    "anfitrion": enlace_publico and "%s/#%s" % (enlace_publico, CLAVE),
-                })
-            if ruta == "/api/preguntas":
-                with candado:
-                    archivos = [{"id": c["id"], "nombre": c["nombre"],
-                                 "texto": (PREGUNTAS / c["archivo"]).read_text(encoding="utf-8-sig")}
-                                for c in juego.categorias.values()]
-                return self._enviar(200, archivos)
+        if not ruta.startswith("/api/"):
+            return self._enviar(404, {"error": "No existe"})
+        permiso = self._autorizado(consulta)
+        if ruta == "/api/salas":
+            with candado:
+                return self._enviar(200, {"anfitrion": permiso, "salas": [s.resumen() for s in salas.values()]})
+        sala = self._sala(consulta.get("s", [""])[0] or self.headers.get("X-Sala"))
+        if ruta == "/api/eventos" and sala:
+            for papel in (CONTROL, TABLERO):
+                if papel in consulta:
+                    if not permiso:
+                        break
+                    return self._eventos(sala, papel, consulta[papel][0])
+            else:
+                return self._eventos(sala, VER, None)
+        if not permiso:
+            return self._enviar(403, {"error": SIN_PERMISO})
+        if ruta == "/api/enlaces" and sala:
+            bases = ["http://%s:%d" % (ip, PUERTO) for ip in direcciones()]
+            if enlace_publico:
+                bases.insert(0, enlace_publico)
+            return self._enviar(200, {
+                "control": ["%s/control#%s/%d" % (b, CLAVE, sala.n) for b in bases],
+                "ver": enlace_publico and "%s/#ver/%d" % (enlace_publico, sala.n),
+                "anfitrion": enlace_publico and "%s/#%s" % (enlace_publico, CLAVE),
+            })
+        if ruta == "/api/preguntas":
+            with candado:
+                archivos = [{"id": c["id"], "nombre": c["nombre"],
+                             "texto": (PREGUNTAS / c["archivo"]).read_text(encoding="utf-8-sig")}
+                            for c in salas[1].juego.categorias.values()]
+            return self._enviar(200, archivos)
         self._enviar(404, {"error": "No existe"})
 
-    def _eventos(self, celular):
-        if celular == ESPECTADOR and list(clientes.values()).count(ESPECTADOR) >= MAX_ESPECTADORES:
+    @staticmethod
+    def _sala(texto):
+        return salas.get(int(texto)) if (texto or "").isdecimal() else None
+
+    def _eventos(self, sala, papel, quien):
+        if papel == VER and sum(p == VER for s in salas.values() for p, _ in s.clientes.values()) >= MAX_ESPECTADORES:
             return self._enviar(503, {"error": "Hay demasiadas personas viendo el tablero"})
         cola = queue.Queue()
         self.close_connection = True
@@ -196,22 +192,23 @@ class Peticion(BaseHTTPRequestHandler):
         self.send_header("Connection", "close")
         self.end_headers()
         with candado:
-            clientes[cola] = celular
-            difundir()
+            if papel == TABLERO:
+                sala.tablero.tomar(quien)
+            sala.clientes[cola] = (papel, quien)
+            sala.difundir()
         try:
             while True:
                 try:
                     texto = "data: %s\n\n" % cola.get(timeout=5)
                 except queue.Empty:
-                    texto = ": sigo aquí\n\n"
+                    texto = 'data: {"latido": true}\n\n'
                 self.wfile.write(texto.encode())
                 self.wfile.flush()
         except OSError:
             pass
         finally:
             with candado:
-                clientes.pop(cola, None)
-                difundir()
+                sala.clientes.pop(cola, None)
 
     def do_POST(self):
         largo = self.headers.get("Content-Length") or ""
@@ -224,47 +221,73 @@ class Peticion(BaseHTTPRequestHandler):
             return self._enviar(415, {"error": "Se esperaba JSON"})
         url = urlparse(self.path)
         if not self._autorizado(parse_qs(url.query)):
-            return self._enviar(403, {"error": "Escanea de nuevo el código QR del tablero"})
+            return self._enviar(403, {"error": SIN_PERMISO})
         try:
             datos = json.loads(cuerpo)
             if not isinstance(datos, dict):
                 raise ValueError("Se esperaba un objeto")
             with candado:
-                celular = self.headers.get("X-Control")
-                if url.path == "/api/tomar":
-                    if not mando.tomar(celular, nuevo=bool(datos.get("nuevo"))):
-                        return self._enviar(409, {"error": "Ya hay otro celular controlando el tablero"})
-                elif url.path == "/api/latido":
-                    antes = mando.activo
-                    if not mando.tomar(celular):
-                        return self._enviar(409, {"error": "Este celular ya no tiene el control"})
-                    if antes:
-                        return self._enviar(200, {"ok": True})
-                elif url.path == "/api/soltar":
-                    mando.soltar()
-                elif url.path == "/api/accion":
-                    if celular:
-                        if not mando.tomar(celular):
-                            return self._enviar(409, {"error": "Este celular ya no tiene el control"})
-                    elif mando.activo:
-                        return self._enviar(409, {"error": "El celular tiene el control. Tecla C para usar el teclado"})
-                    juego.accion(datos.get("tipo"), datos)
-                elif url.path == "/api/preguntas":
+                if url.path == "/api/preguntas":
                     self._guardar(str(datos.get("texto", "")))
-                else:
-                    return self._enviar(404, {"error": "No existe"})
-                difundir()
-            self._enviar(200, {"ok": True})
+                    return self._enviar(200, {"ok": True})
+                sala = self._sala(self.headers.get("X-Sala"))
+                if not sala:
+                    raise ValueError("Esa sesión no existe")
+                error = self._en_sala(sala, url.path, datos)
+                # La respuesta trae el estado: el control no depende solo de la conexión en vivo.
+                respuesta = {"error": error} if error else {"estado": sala.estado()}
+            self._enviar(409 if error else 200, respuesta)
         except ValueError as e:
             self._enviar(400, {"error": str(e)})
+
+    def _en_sala(self, sala, ruta, datos):
+        """Hace lo que pide un tablero o un celular. Devuelve un texto si no le toca hacerlo."""
+        control, pantalla = self.headers.get("X-Control"), self.headers.get("X-Tablero")
+        celular, tablero = sala.celular, sala.tablero
+        if control:
+            antes = celular.activo
+            if not celular.tomar(control, nuevo=ruta == "/api/tomar"):
+                return ("Ya hay otro celular controlando esta sesión" if ruta == "/api/tomar"
+                        else "Este celular ya no tiene el control")
+            if not antes:
+                sala.difundir()
+            if ruta == "/api/accion":
+                sala.juego.accion(datos.get("tipo"), datos)
+            elif ruta not in ("/api/tomar", "/api/latido"):
+                raise ValueError("Acción desconocida")
+            if ruta == "/api/accion":
+                sala.difundir()
+            return None
+        if not tablero.tomar(pantalla, nuevo=ruta == "/api/entrar"):
+            return "La sesión %d está ocupada" % sala.n
+        if ruta == "/api/presente":
+            return None
+        if ruta == "/api/irse":
+            tablero.pausar(5)
+            return None
+        if ruta == "/api/salir":
+            sala.salir()
+        elif ruta == "/api/soltar":
+            celular.soltar()
+        elif ruta == "/api/accion":
+            if celular.activo:
+                return "El celular tiene el control. Tecla C para usar el teclado"
+            sala.juego.accion(datos.get("tipo"), datos)
+        elif ruta != "/api/entrar":
+            raise ValueError("Acción desconocida")
+        sala.difundir()
+        return None
 
     @staticmethod
     def _guardar(texto):
         cat = leer_categoria(texto)
-        previa = juego.categorias.get(cat["id"])
+        previa = salas[1].juego.categorias.get(cat["id"])
         nombre = previa["archivo"] if previa else cat["id"] + ".txt"
         (PREGUNTAS / nombre).write_text(texto.strip() + "\n", encoding="utf-8")
-        juego.categorias, _ = cargar_categorias(PREGUNTAS)
+        categorias, _ = cargar_categorias(PREGUNTAS)
+        for sala in salas.values():
+            sala.juego.categorias = categorias
+            sala.difundir()
 
 
 class PeticionRemota(Peticion):
@@ -281,7 +304,7 @@ class Servidor(ThreadingHTTPServer):
 
 
 def main():
-    global juego, PUERTO, CLAVE
+    global PUERTO, CLAVE
     ap = argparse.ArgumentParser(description="Tablero 100 Mexicanos Dijeron")
     ap.add_argument("--puerto", type=int, default=8100)
     ap.add_argument("--sin-navegador", action="store_true")
@@ -291,7 +314,7 @@ def main():
     categorias, errores = cargar_categorias(PREGUNTAS)
     for e in errores:
         print("  Aviso, categoría omitida ->", e)
-    juego = Juego(categorias)
+    crear_salas(categorias)
     threading.Thread(target=vigilar, daemon=True).start()
     servidor = None
     for PUERTO in range(op.puerto, op.puerto + 10):

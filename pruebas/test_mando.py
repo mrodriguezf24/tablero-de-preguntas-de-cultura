@@ -37,6 +37,14 @@ class UnSoloCelular(unittest.TestCase):
         self.assertFalse(self.m.tomar("a"))  # una señal vieja no recupera el control
         self.assertTrue(self.m.tomar("a", nuevo=True))
 
+    def test_pausar_da_tiempo_de_recargar(self):
+        self.m.tomar("a")
+        self.m.pausar(5)
+        self.t = 4
+        self.assertFalse(self.m.revisar())
+        self.t = 6
+        self.assertTrue(self.m.revisar())
+
     def test_sin_id(self):
         self.assertFalse(self.m.tomar(None))
         self.assertFalse(self.m.tomar(""))

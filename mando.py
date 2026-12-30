@@ -1,16 +1,17 @@
-"""Decide quién controla el tablero: un solo celular o, si no hay, el teclado."""
+"""Un lugar que solo puede ocupar un aparato a la vez: el celular de una sesión o su pantalla."""
 import time
 
-ESPERA = 8  # segundos sin señales para dar por desconectado al celular
+ESPERA = 8  # segundos sin señales para darlo por desconectado
 
 
 class Mando:
-    def __init__(self, reloj=time.monotonic):
+    def __init__(self, reloj=time.monotonic, espera=ESPERA):
+        self.espera = espera
         self.reloj = reloj
         self.id = None
         self.activo = False
         self.visto = 0
-        self.sueltos = set()  # celulares a los que el tablero les quitó el control
+        self.sueltos = set()  # aparatos a los que se les quitó el lugar
 
     def tomar(self, celular, nuevo=False):
         """`nuevo` es True cuando la persona escanea el QR o pide el control."""
@@ -27,9 +28,13 @@ class Mando:
             self.sueltos.add(self.id)
         self.id, self.activo = None, False
 
+    def pausar(self, segundos):
+        """El aparato avisó que se va; si solo recargó la página, le da tiempo de volver."""
+        self.visto = min(self.visto, self.reloj() - self.espera + segundos)
+
     def revisar(self):
         """True si el celular acaba de perderse. Conserva su id para que pueda volver."""
-        if self.activo and self.reloj() - self.visto > ESPERA:
+        if self.activo and self.reloj() - self.visto > self.espera:
             self.activo = False
             return True
         return False

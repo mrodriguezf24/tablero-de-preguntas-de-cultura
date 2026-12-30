@@ -12,6 +12,12 @@
 <div id="papel" aria-hidden="true"></div>
 <div id="aviso" role="status"></div>
 
+<main id="sesiones" class="escena" hidden>
+  <h1><span class="cien">100</span><span>Mexicanos</span><span>Dijeron</span></h1>
+  <h2>Elige una sesión</h2>
+  <div id="lista-sesiones"></div>
+</main>
+
 <main id="menu" class="escena" hidden>
   <div class="portada">
     <h1><span class="cien">100</span><span>Mexicanos</span><span>Dijeron</span></h1>
@@ -22,6 +28,7 @@
       <button id="pantalla">Pantalla completa</button>
       <a href="/preguntas">Preguntas</a>
       <button id="ver-ayuda">Teclas (H)</button>
+      <button id="cambiar-sesion">Cambiar sesión</button>
       <button id="ver-compartir" hidden>Compartir</button>
     </nav>
   </div>
@@ -31,7 +38,7 @@
     <p>Tecla <kbd>C</kbd> para quitarle el control y usar el teclado.</p>
   </aside>
   <aside class="boleto manual">
-    <h2>Control en tu celular</h2>
+    <h2 id="titulo-qr"></h2>
     <div id="qr"></div>
     <p id="qr-estado"></p>
     <button id="otra-red" hidden>¿No abre? Probar otra red</button>
@@ -66,6 +73,7 @@
   <div class="fila manual"><button class="grande" data-accion="elegir">Otra partida</button><button data-accion="menu">Volver al menú</button></div>
 </main>
 
+<button id="otra-sesion">Ver otra sesión</button>
 <div id="equis" aria-hidden="true"></div>
 <div id="falta-equipo" role="alert" hidden>No se te olvide seleccionar equipo</div>
 <div id="compartir" class="capa" hidden>
@@ -83,6 +91,7 @@
   <dl>
     <dt>1 a 8</dt><dd>Destapar respuesta</dd><dt>X</dt><dd>Tache</dd><dt>← →</dt><dd>Elegir equipo</dd><dt>P</dt><dd>Mostrar pregunta</dd>
     <dt>N</dt><dd>Siguiente ronda</dd><dt>Z</dt><dd>Deshacer</dd><dt>Enter</dt><dd>Iniciar o elegir</dd><dt>R</dt><dd>Cambiar rondas</dd>
+    <dt>A</dt><dd>Aplausos</dd><dt>S</dt><dd>Cambiar sesión, en el menú</dd>
     <dt>Esc</dt><dd>Volver al menú</dd><dt>M</dt><dd>Música</dd><dt>F</dt><dd>Pantalla completa</dd><dt>H</dt><dd>Cerrar esta ayuda</dd>
   </dl>
 </div>

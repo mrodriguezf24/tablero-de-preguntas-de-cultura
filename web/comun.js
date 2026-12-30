@@ -1,8 +1,17 @@
-// Conexión con el servidor, compartida por el tablero y el control.
-const clave = location.hash.slice(1) || sessionStorage.getItem("clave") || "";
-if (clave) sessionStorage.setItem("clave", clave);
-
+// Conexión con el servidor, compartida por el tablero, el control y el editor.
 const $ = (s) => document.querySelector(s);
+
+// El enlace trae #clave, #clave/2 (sesión 2) o #ver/2 (solo mirar la sesión 2).
+const [enlaceClave, enlaceSala] = location.hash.slice(1).split("/");
+const soloMirar = enlaceClave === "ver";
+if (enlaceClave && !soloMirar) sessionStorage.setItem("clave", enlaceClave);
+const clave = soloMirar ? "" : sessionStorage.getItem("clave") || "";
+
+let numSala = 0;
+let idControl = ""; // lo usa el celular
+let idPantalla = ""; // lo usa el tablero
+
+const nuevoId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 function crear(etiqueta, clase, texto) {
   const n = document.createElement(etiqueta);
@@ -11,21 +20,41 @@ function crear(etiqueta, clase, texto) {
   return n;
 }
 
-let idControl = ""; // solo lo usa el celular
+// ---------- estado más reciente ----------
+let alRecibir = () => {};
+let ultima = {};
+function recibir(e) {
+  if (e.version !== undefined) {
+    if (e.sala !== numSala || (e.arranque === ultima.arranque && e.version <= ultima.version)) return;
+    ultima = { arranque: e.arranque, version: e.version };
+  }
+  alRecibir(e);
+}
 
 async function pedir(ruta, datos) {
-  const r = await fetch(ruta, {
-    method: datos ? "POST" : "GET",
-    headers: {
-      "X-Clave": clave,
-      ...(datos && { "Content-Type": "application/json" }),
-      ...(idControl && { "X-Control": idControl }),
-    },
-    body: datos && JSON.stringify(datos),
-  });
-  const cuerpo = await r.json();
-  if (!r.ok) throw new Error(cuerpo.error);
-  return cuerpo;
+  // Sin límite de tiempo, una red que se cae a medias dejaría los botones esperando para siempre.
+  const corte = new AbortController();
+  const reloj = setTimeout(() => corte.abort(), 8000);
+  try {
+    const r = await fetch(ruta, {
+      method: datos ? "POST" : "GET",
+      headers: {
+        "X-Clave": clave,
+        ...(datos && { "Content-Type": "application/json" }),
+        ...(numSala && { "X-Sala": String(numSala) }),
+        ...(idControl && { "X-Control": idControl }),
+        ...(idPantalla && { "X-Tablero": idPantalla }),
+      },
+      body: datos && JSON.stringify(datos),
+      signal: corte.signal,
+    });
+    const cuerpo = await r.json().catch(() => ({ error: "El servidor no respondió bien" }));
+    if (!r.ok) throw Object.assign(new Error(cuerpo.error), { codigo: r.status });
+    if (cuerpo.estado) recibir(cuerpo.estado);
+    return cuerpo;
+  } finally {
+    clearTimeout(reloj);
+  }
 }
 
 let avisoReloj;
@@ -38,8 +67,7 @@ function avisar(texto) {
 }
 
 function accion(tipo, datos = {}) {
-  return pedir("/api/accion", { ...datos, tipo }).catch((e) =>
-    avisar(e instanceof TypeError ? "Sin conexión con el tablero" : e.message));
+  return pedir("/api/accion", { ...datos, tipo }).catch((e) => avisar(e.codigo ? e.message : "Sin conexión. Intenta otra vez"));
 }
 
 // Las dos mezclas al azar y después cada categoría.
@@ -50,19 +78,26 @@ function opcionesDeCategoria(categorias) {
   return [...mezclas, ...categorias];
 }
 
-// Devuelve una función que cierra la conexión.
-function conectar(alCambiar, alConectar = () => {}) {
-  const quien = idControl ? `&control=${idControl}` : "";
-  let fuente, reloj, cerrada = false;
+// Escucha los cambios de la sesión. Devuelve una función que cierra la conexión.
+function conectar(quien, { alLatir = () => {}, alConectar = () => {} } = {}) {
+  let fuente, visto;
   const abrir = () => {
-    fuente = new EventSource(`/api/eventos?k=${encodeURIComponent(clave)}${quien}`);
-    fuente.onmessage = (m) => { alConectar(true); alCambiar(JSON.parse(m.data)); };
-    fuente.onerror = () => {
-      alConectar(false);
-      // El navegador reintenta solo, salvo que el servidor haya rechazado la conexión.
-      if (fuente.readyState === EventSource.CLOSED && !cerrada) reloj = setTimeout(abrir, 2500);
+    if (fuente) fuente.close();
+    visto = Date.now();
+    fuente = new EventSource(`/api/eventos?s=${numSala}&k=${encodeURIComponent(clave)}&${quien}`);
+    fuente.onmessage = (m) => {
+      visto = Date.now();
+      alConectar(true);
+      const e = JSON.parse(m.data);
+      if (e.latido) alLatir(); else recibir(e);
     };
+    fuente.onerror = () => alConectar(false);
   };
+  // El servidor manda algo cada 5 s. Si se calla, la conexión murió aunque el navegador no lo note.
+  const guardia = setInterval(() => {
+    const callada = Date.now() - visto;
+    if (callada > 14000 || (fuente.readyState === EventSource.CLOSED && callada > 2500)) { alConectar(false); abrir(); }
+  }, 2000);
   abrir();
-  return () => { cerrada = true; clearTimeout(reloj); fuente.close(); };
+  return () => { clearInterval(guardia); fuente.close(); };
 }

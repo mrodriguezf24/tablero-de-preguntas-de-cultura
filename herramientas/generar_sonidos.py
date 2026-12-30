@@ -1,4 +1,5 @@
 """Genera los sonidos y la música originales del tablero.
+Los aplausos son una grabación aparte: ver licencias/aplausos.txt.
 Uso: python herramientas/generar_sonidos.py   (requiere numpy y ffmpeg)"""
 import subprocess
 import wave
@@ -184,16 +185,8 @@ def efectos():
     guardar("ronda", sala(p))
 
 
-def aplauso(dur):
-    p = np.zeros(int(SR * dur))
-    for _ in range(int(dur * 230)):
-        x = ruido(0.03, 130, azar.uniform(0.15, 0.7))
-        poner(p, azar.uniform(0, dur - 0.05), np.convolve(x, np.ones(3) / 3, "same"))
-    return sala(p, 0.6) * env(len(p), 0.25, dur * 0.45)
-
-
 def gana():
-    q, total = 60 / 144 / 2, 8.0
+    q, total = 60 / 144 / 2, 6.4
     base = [(0, 1, "C5", "E5"), (1, 1, "C5", "E5"), (2, 1, "C5", "E5"), (3, 3, "G5", "E5"), (6, 1, "F5", "D5"), (7, 1, "G5", "E5"),
             (8, 3, "A5", "F5"), (11, 1, "G5", "E5"), (12, 1, "F5", "D5"), (13, 1, "E5", "C5"), (14, 2, "D5", "B4"),
             (16, 1, "G5", "E5"), (17, 1, "A5", "F5"), (18, 1, "B5", "G5"), (19, 9, "C6", "G5", "E5", "C5")]
@@ -201,9 +194,7 @@ def gana():
     for i, n in enumerate(["C3", "G2", "C3", "G2", "F2", "C3", "G2", "G2", "G2", "C3"]):
         poner(p, i * 2 * q, bajo(hz(n), 2 * q, 0.8)); poner(p, i * 2 * q, bombo(0.9)); poner(p, (i * 2 + 1) * q, ruido(0.1, 35, 0.5))
     poner(p, 19 * q, ruido(2.0, 2.5, 0.8))
-    poner(p, 2.8, aplauso(5.2) * 1.3)
     guardar("gana", sala(p))
-    guardar("aplauso", aplauso(4.5), nivel=0.7)
 
 
 if __name__ == "__main__":

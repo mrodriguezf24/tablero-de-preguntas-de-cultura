@@ -15,7 +15,7 @@ const audio = new AudioContext();
 const volumen = audio.createGain();
 volumen.connect(audio.destination);
 const pistas = {};
-let efecto = null;
+let efectos = [];
 let musicaNodo = null;
 
 async function cargarSonidos() {
@@ -36,11 +36,12 @@ function tocar(nombre, retraso = 0, cortar = false) {
   n.buffer = pistas[nombre];
   n.connect(volumen);
   n.start(audio.currentTime + retraso);
-  if (cortar || retraso) efecto = n;
+  if (cortar || retraso) efectos.push(n);
 }
 
 function callar() {
-  if (efecto) { efecto.stop(); efecto = null; }
+  efectos.forEach((n) => n.stop());
+  efectos = [];
 }
 
 function ajustarMusica() {
@@ -73,6 +74,7 @@ function avisarFaltaEquipo() {
 
 function reaccionar(tipo) {
   if (tipo === "falta_equipo") { avisarFaltaEquipo(); return tocar("pregunta"); }
+  if (tipo.startsWith("tache")) callar();
   if (tipo === "silencio" || tipo === "menu") return callar();
   if (tipo.startsWith("tache")) {
     const n = Number(tipo.slice(5)) || 1;
@@ -80,11 +82,13 @@ function reaccionar(tipo) {
     $("#equis").replaceChildren(...Array.from({ length: n }, () => crear("span", "", "X")));
     setTimeout(() => $("#equis").replaceChildren(), 1500);
     if (n === 3) tocar("robo", 1.2);
-    if (tipo === "tache_robo") tocar("ronda", 1.2);
+    if (tipo === "tache_robo") { tocar("ronda", 1.2); tocar("aplauso", 2.4); }
     return;
   }
-  if (tipo === "ronda") { callar(); tocar("correcto"); return tocar("ronda", 0.7); }
-  tocar(tipo, 0, ["entrada", "gana", "aplauso"].includes(tipo));
+  if (tipo === "ronda") { callar(); tocar("correcto"); tocar("ronda", 0.7); return tocar("aplauso", 1.9); }
+  // Los sonidos largos cortan al anterior, y una pregunta nueva corta los aplausos.
+  tocar(tipo, 0, ["entrada", "gana", "aplauso", "pregunta"].includes(tipo));
+  if (tipo === "gana") tocar("aplauso", 3);
 }
 
 // ---------- pintar ----------
@@ -96,7 +100,6 @@ function pintar(e) {
   document.body.classList.toggle("solo-ver", e.celular || !!e.espectador);
   document.body.classList.toggle("espectador", !!e.espectador);
   if (e.celular) { ayuda(false); $("#compartir").hidden = true; }
-  if (!e.espectador && (!antes || antes.compartido !== e.compartido)) cargarEnlaces();
   if (antes && !e.espectador && antes.celular !== e.celular) {
     avisar(e.celular ? "Celular conectado: ahora él tiene el control" : "Sin celular: sigue con el teclado. H muestra las teclas y el QR");
   }
@@ -118,6 +121,7 @@ function pintar(e) {
 }
 
 function pintarMenu(e) {
+  poner("#titulo-qr", `Sesión ${e.sala}: control en tu celular`);
   poner("#aviso-celular", e.espectador ? "La partida está por empezar" : "Inicia la partida desde el celular");
   poner("#btn-musica", e.musica ? "Música: sí" : "Música: no");
   const q = $("#qr-estado");
@@ -257,23 +261,27 @@ function moverCategoria(tecla) {
 }
 
 const teclas = {
-  menu: { enter: () => accion("elegir") },
+  menu: { enter: () => accion("elegir"), s: () => salirDeSesion() },
   categorias: {
     escape: () => accion("menu"),
     r: () => { const s = $("#rondas"); s.selectedIndex = (s.selectedIndex + 1) % s.options.length; avisar(`${s.value} rondas`); },
   },
   juego: {
-    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), p: () => accion("pregunta"),
+    x: () => accion("tache"), z: () => accion("deshacer"), n: () => accion("siguiente"), p: () => accion("pregunta"), a: () => accion("sonido", { tipo: "aplauso" }),
     arrowleft: () => accion("turno", { equipo: 0 }), arrowright: () => accion("turno", { equipo: 1 }),
   },
-  final: { enter: () => accion("elegir"), escape: () => accion("menu"), z: () => accion("deshacer") },
+  final: { a: () => accion("sonido", { tipo: "aplauso" }), enter: () => accion("elegir"), escape: () => accion("menu"), z: () => accion("deshacer") },
 };
 
 addEventListener("keydown", (ev) => {
-  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || !estado) return;
+  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
   const t = ev.key.toLowerCase();
+  if (!estado) {
+    const b = $("#sesiones").hidden ? null : $(`#lista-sesiones [data-sala="${t}"]`);
+    return b && !b.disabled ? b.click() : t === "f" && pantallaCompleta();
+  }
   if (t === "f") return pantallaCompleta();
-  if (estado.espectador) return;
+  if (estado.espectador) return t === "escape" && salirDeSesion();
   if (conCelular()) {
     if (t === "c") pedir("/api/soltar", {}).then(() => avisar("Ahora controlas con el teclado"));
     else if (t.length === 1 || t === "enter" || t.startsWith("arrow")) avisar("El celular tiene el control. Tecla C para usar el teclado");
@@ -294,13 +302,18 @@ addEventListener("keydown", (ev) => {
 
 // ---------- compartir ----------
 let compartidos = {};
-function cargarEnlaces() {
+let relojEnlaces;
+function cargarEnlaces(callado) {
+  const de = numSala;
   pedir("/api/enlaces").then((l) => {
+    if (de !== numSala) return;
+    const cambio = l.control[0] !== enlaces[0];
     enlaces = l.control;
     compartidos = l;
-    red = 0;
-    pintarQR();
+    if (!callado || cambio) { red = 0; pintarQR(); }
     $("#ver-compartir").hidden = !l.ver;
+    clearTimeout(relojEnlaces);
+    if (!l.ver) relojEnlaces = setTimeout(() => idPantalla && numSala && cargarEnlaces(true), 5000);
     if (estado && estado.fase === "menu") pintarMenu(estado);
   }).catch(() => {});
 }
@@ -310,7 +323,115 @@ $("#cerrar-compartir").onclick = () => { $("#compartir").hidden = true; };
 $("#copiar-ver").onclick = () => copiar(compartidos.ver);
 $("#copiar-anfitrion").onclick = () => copiar(compartidos.anfitrion);
 
+// ---------- sesiones ----------
+idPantalla = sessionStorage.getItem("pantalla") || nuevoId();
+sessionStorage.setItem("pantalla", idPantalla);
+let cerrar = null;
+let relojSesiones;
+
+function mostrarSesiones() {
+  if (cerrar) cerrar();
+  cerrar = null;
+  alRecibir = () => {};
+  numSala = 0;
+  estado = ultimoEvento = null;
+  enlaces = [];
+  sessionStorage.removeItem("sala");
+  callar();
+  ajustarMusica();
+  ayuda(false);
+  $("#compartir").hidden = $("#falta-equipo").hidden = true;
+  document.body.classList.remove("solo-ver", "espectador");
+  document.querySelectorAll(".escena").forEach((m) => { m.hidden = m.id !== "sesiones"; });
+  listarSesiones();
+}
+
+async function listarSesiones() {
+  clearTimeout(relojSesiones);
+  if ($("#sesiones").hidden) return;
+  try {
+    const { salas, anfitrion } = await pedir("/api/salas");
+    const texto = JSON.stringify([salas, anfitrion]);
+    if (!$("#sesiones").hidden && $("#lista-sesiones").dataset.v !== texto) {
+      $("#lista-sesiones").dataset.v = texto;
+      $("#lista-sesiones").replaceChildren(...salas.map((s) => tarjetaDeSesion(s, anfitrion)));
+    }
+  } catch (e) { avisar("Sin conexión con el servidor"); }
+  relojSesiones = setTimeout(listarSesiones, 2000);
+}
+
+function tarjetaDeSesion(s, anfitrion) {
+  const d = crear("div", s.ocupada ? "sesion ocupada" : "sesion");
+  const ronda = s.jugando ? `ronda ${s.ronda} de ${s.rondas}` : "";
+  const b = crear("button", "");
+  b.dataset.sala = s.n;
+  b.append(crear("b", "", `Sesión ${s.n}`), crear("span", "",
+    s.ocupada ? `Ocupada${ronda && `, ${ronda}`}` : !anfitrion ? "Sin partida" : ronda ? `Partida a medias, ${ronda}` : "Libre"));
+  b.disabled = s.ocupada || !anfitrion;
+  b.onclick = () => entrar(s.n);
+  d.append(b);
+  if (s.ocupada) {
+    const v = crear("button", "mirar", "Solo ver");
+    v.onclick = () => mirar(s.n);
+    d.append(v);
+  }
+  return d;
+}
+
+function abrirSesion(n) {
+  numSala = n;
+  ultima = {};
+  $("#sesiones").hidden = true;
+  $("#lista-sesiones").dataset.v = "";
+}
+
+async function entrar(n) {
+  abrirSesion(n);
+  alRecibir = (e) => {
+    if (!e.sin_sala) return pintar(e);
+    mostrarSesiones();
+    avisar("Esta sesión se abrió en otra pantalla");
+  };
+  try {
+    await pedir("/api/entrar", {});
+  } catch (e) {
+    mostrarSesiones();
+    return avisar(e.codigo ? e.message : "Sin conexión con el servidor");
+  }
+  sessionStorage.setItem("sala", n);
+  cargarEnlaces();
+  cerrar = conectar(`tablero=${idPantalla}`, {
+    alLatir: () => pedir("/api/presente", {}).catch((e) => e.codigo === 409 && alRecibir({ sin_sala: true })),
+    alConectar: (ok) => ok || avisar("Se perdió la conexión con el servidor"),
+  });
+}
+
+function mirar(n) {
+  abrirSesion(n);
+  alRecibir = pintar;
+  cerrar = conectar("ver=1", { alConectar: (ok) => ok || avisar("Se perdió la conexión con el servidor") });
+}
+
+async function salirDeSesion() {
+  const espectador = estado.espectador;
+  alRecibir = () => {};
+  if (cerrar) cerrar();
+  if (!espectador) await pedir("/api/salir", {}).catch(() => {});
+  mostrarSesiones();
+}
+$("#cambiar-sesion").onclick = $("#otra-sesion").onclick = salirDeSesion;
+
+// Al cerrar la pestaña, la sesión queda libre en unos segundos.
+addEventListener("pagehide", () => {
+  if (!numSala || !cerrar || (estado && estado.espectador)) return;
+  fetch("/api/irse", { method: "POST", keepalive: true, body: "{}", headers: { "Content-Type": "application/json", "X-Clave": clave, "X-Sala": String(numSala), "X-Tablero": idPantalla } }).catch(() => {});
+});
+addEventListener("pageshow", (ev) => ev.persisted && location.reload());
+
 // La clave no debe quedar a la vista en la barra de direcciones si se proyecta el tablero.
 if (location.hash) history.replaceState(null, "", location.pathname);
 cargarSonidos();
-conectar(pintar, (ok) => ok || avisar("Se perdió la conexión con el servidor"));
+const salaPrevia = Number(enlaceSala || sessionStorage.getItem("sala"));
+if (soloMirar && salaPrevia) mirar(salaPrevia);
+else if (salaPrevia) entrar(salaPrevia);
+else mostrarSesiones();

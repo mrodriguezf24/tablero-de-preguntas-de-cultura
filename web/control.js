@@ -7,28 +7,50 @@ function boton(texto, clase, alTocar) {
   b.onclick = async () => {
     if (navigator.vibrate) navigator.vibrate(18);
     b.disabled = true; // evita el doble toque
-    await alTocar();
-    setTimeout(() => (b.disabled = b.dataset.fijo === "1"), 350);
+    try { await alTocar(); } finally { setTimeout(() => (b.disabled = b.dataset.fijo === "1"), 350); }
   };
   return b;
 }
 const manda = (texto, clase, tipo, datos) => boton(texto, clase, () => accion(tipo, datos));
 const fila = (...n) => { const d = crear("div", "fila"); d.append(...n); return d; };
 
+// ---------- nombres de los equipos ----------
+// Se escriben en una hoja aparte que nunca se redibuja: así el teclado del celular no pierde el campo.
+let equipoEditado = 0;
+
 function nombres(e) {
   return fila(...e.equipos.map((q, i) => {
-    const l = crear("label", "", `Equipo ${i + 1}`), c = crear("input");
-    c.value = q.nombre; c.maxLength = 18; c.autocomplete = "off"; c.enterKeyHint = "done";
-    c.onfocus = () => c.select();
-    c.onkeydown = (ev) => ev.key === "Enter" && c.blur();
-    c.onchange = () => accion("nombre", { equipo: i, nombre: c.value });
-    l.append(c);
-    return l;
+    const b = crear("button", "nombre-equipo");
+    b.append(crear("span", "", `Equipo ${i + 1}`), crear("b", "", q.nombre), crear("em", "", "Cambiar"));
+    b.onclick = () => editarNombre(i, q.nombre);
+    return b;
   }));
 }
 
+function editarNombre(i, nombre) {
+  equipoEditado = i;
+  $("#hoja-titulo").textContent = `Nombre del equipo ${i + 1}`;
+  $("#nombre").value = nombre === `Equipo ${i + 1}` ? "" : nombre;
+  $("#nombre").placeholder = `Equipo ${i + 1}`;
+  $("#hoja").hidden = false;
+  $("#nombre").focus(); // dentro del toque, para que el iPhone abra el teclado
+}
+
+function cerrarHoja() {
+  $("#nombre").blur();
+  $("#hoja").hidden = true;
+}
+
+$("#hoja").onsubmit = (ev) => {
+  ev.preventDefault();
+  accion("nombre", { equipo: equipoEditado, nombre: $("#nombre").value });
+  cerrarHoja();
+};
+$("#borrar").onclick = () => { $("#nombre").value = ""; $("#nombre").focus(); };
+$("#cancelar").onclick = cerrarHoja;
+
 function escenaMenu(e) {
-  return [crear("h1", "", "Control del tablero"), manda("Iniciar partida", "principal", "elegir"), crear("h2", "", "Nombres de los equipos"), nombres(e),
+  return [crear("h1", "", `Control de la sesión ${numSala}`), manda("Iniciar partida", "principal", "elegir"), crear("h2", "", "Nombres de los equipos"), nombres(e),
     fila(manda(e.musica ? "Quitar música" : "Poner música", "", "musica"), manda("Tocar entrada", "", "sonido", { tipo: "entrada" }))];
 }
 
@@ -76,7 +98,7 @@ function escenaJuego(e) {
       crear("h2", "", "Dar los puntos en juego a"), fila(...e.equipos.map((q, i) => manda(q.nombre, "", "asignar", { equipo: i }))));
   }
   mas.append(crear("h2", "", "Corregir marcador"), ...e.equipos.map((q, i) => fila(crear("b", "", q.nombre), manda("−5", "", "ajustar", { equipo: i, delta: -5 }), manda("+5", "", "ajustar", { equipo: i, delta: 5 }))),
-    crear("h2", "", "Sonidos"), fila(...[["Entrada", "entrada"], ["Aplausos", "aplauso"], ["Silencio", "silencio"]].map(([t, tipo]) => manda(t, "", "sonido", { tipo }))),
+    crear("h2", "", "Sonidos"), fila(...[["Entrada", "entrada"], ["Silencio", "silencio"]].map(([t, tipo]) => manda(t, "", "sonido", { tipo }))),
     crear("h2", "", "Equipos"), nombres(e),
     crear("h2", "", "Partida"), fila(manda("Terminar", "", "terminar"), manda("Ir al menú", "", "menu")));
 
@@ -89,7 +111,7 @@ function escenaJuego(e) {
   if (fin) { tache.disabled = true; tache.dataset.fijo = "1"; sig.className = "activo"; }
   dentro.append(deshacer, tache, sig);
   barra.append(dentro);
-  return [equipos, info, crear("p", "pregunta", p.texto), manda(p.visible ? "Ocultar pregunta en el tablero" : "Mostrar pregunta en el tablero", p.visible ? "" : "activo", "pregunta"), mensaje, ...respuestas, mas, barra];
+  return [equipos, info, crear("p", "pregunta", p.texto), fila(manda(p.visible ? "Ocultar pregunta" : "Mostrar pregunta", p.visible ? "" : "activo", "pregunta"), manda("Aplausos", "", "sonido", { tipo: "aplauso" })), mensaje, ...respuestas, mas, barra];
 }
 
 function escenaFinal(e) {
@@ -99,7 +121,6 @@ function escenaFinal(e) {
     manda("Otra partida", "principal", "elegir"), fila(manda("Aplausos", "", "sonido", { tipo: "aplauso" }), manda("Ir al menú", "", "menu")), manda("Deshacer", "", "deshacer")];
 }
 
-let pendiente = false;
 let ultimoEvento = null;
 function pintar(e) {
   const cambioEscena = !estado || estado.fase !== e.fase || estado.ronda !== e.ronda;
@@ -109,18 +130,16 @@ function pintar(e) {
     if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
   }
   ultimoEvento = e.evento.id;
-  // No redibujar mientras alguien escribe el nombre de un equipo.
-  if (document.activeElement && document.activeElement.tagName === "INPUT" && !cambioEscena) { pendiente = true; return; }
-  pendiente = false;
   $("#app").replaceChildren(...{ menu: escenaMenu, categorias: escenaCategorias, juego: escenaJuego, final: escenaFinal }[e.fase](e));
   if (cambioEscena) scrollTo(0, 0);
 }
-addEventListener("focusout", () => setTimeout(() => pendiente && pintar(estado), 50));
 
 // ---------- un solo celular a la vez ----------
+numSala = Number(enlaceSala || sessionStorage.getItem("sala")) || 1;
+sessionStorage.setItem("sala", numSala);
 idControl = localStorage.getItem("control");
 if (!/^[0-9a-f]{32}$/.test(idControl || "")) {
-  idControl = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  idControl = nuevoId();
   localStorage.setItem("control", idControl);
 }
 let cerrar = null;
@@ -131,27 +150,35 @@ function sinControl(titulo, texto) {
   cerrar = null;
   clearInterval(latidos);
   estado = null;
+  cerrarHoja();
   $("#desconectado").hidden = true;
   $("#app").replaceChildren(crear("h1", "", titulo), crear("p", "", texto), boton("Tomar el control", "principal", tomar));
 }
 
+const perdido = () => sinControl("Este celular ya no tiene el control", `La sesión ${numSala} se está manejando desde otro celular o con el teclado.`);
+const rechazado = (e) => e.codigo === 403 || e.codigo === 409;
+
 async function latir() {
   if (!cerrar || document.hidden) return;
-  try { await pedir("/api/latido", {}); } catch (e) {
-    if (!(e instanceof TypeError)) perdido();
+  try {
+    await pedir("/api/latido", {}); // la respuesta trae el estado, por si la conexión en vivo se atoró
+    $("#desconectado").hidden = true;
+  } catch (e) {
+    if (rechazado(e)) perdido(); else $("#desconectado").hidden = false;
   }
 }
-const perdido = () => sinControl("Este celular ya no tiene el control", "El tablero se está manejando desde otro celular o con el teclado.");
 
 async function tomar() {
+  ultima = {};
+  alRecibir = (e) => (e.sin_control ? perdido() : pintar(e));
   try {
     await pedir("/api/tomar", { nuevo: true });
   } catch (e) {
-    return sinControl("No se pudo tomar el control", e instanceof TypeError ? "Revisa que el tablero esté abierto y que uses la misma red Wi-Fi." : `${e.message}.`);
+    return sinControl("No se pudo tomar el control", rechazado(e) ? `${e.message}.` : "Revisa tu internet y que el tablero siga abierto.");
   }
   if (cerrar) cerrar();
   clearInterval(latidos);
-  cerrar = conectar((e) => (e.sin_control ? perdido() : pintar(e)), (ok) => ($("#desconectado").hidden = ok));
+  cerrar = conectar(`control=${idControl}`);
   latidos = setInterval(latir, 2500);
 }
 document.addEventListener("visibilitychange", latir);

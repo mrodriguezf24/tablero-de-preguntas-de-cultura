@@ -22,7 +22,7 @@ En el menú, **Compartir** copia dos enlaces:
 - **Para ver:** cualquiera ve el tablero, sin controlar nada ni ver respuestas tapadas.
 - **De control:** es solo tuyo. Quien lo tenga controla el juego y edita las preguntas. El QR del menú también da el control.
 
-Los enlaces no cambian entre partidas. Si el de control se te escapa, borra `datos/clave.txt` y vuelve a abrir el servidor: se crea otro y el anterior deja de servir.
+Cada sesión tiene sus propios enlaces y no cambian entre partidas. Si el de control se te escapa, borra `datos/clave.txt` y vuelve a abrir el servidor: se crea otro y el anterior deja de servir.
 
 ## Cómo se juega
 
@@ -33,7 +33,17 @@ Los enlaces no cambian entre partidas. Si el de control se te escapa, borra `dat
 5. **Siguiente** se desbloquea al terminar la ronda: con todas las respuestas destapadas o después del robo. Para saltarte una pregunta, usa "Dar los puntos en juego a" en "Más opciones" del celular.
 6. La penúltima ronda vale doble y la última triple. Se puede cambiar desde el celular.
 
+Para cambiar un nombre, toca el equipo en el menú del celular. **Aplausos** (tecla `A`) los pone cuando quieras.
+
 **Deshacer** corrige cualquier toque equivocado.
+
+## Sesiones
+
+Al abrir el tablero eliges una de cuatro sesiones (teclas `1` a `4`). Cada una lleva su propia partida, equipos y celular.
+
+- Una sesión con un tablero abierto sale como **Ocupada**: nadie más puede entrar, solo verla.
+- Se libera con **Cambiar sesión** en el menú (tecla `S`), o unos segundos después de cerrar la pestaña. La partida se queda donde iba.
+- El QR es de la sesión que está en pantalla. Para pasar el celular a otra, escanea el QR de esa otra.
 
 ## Quién tiene el control
 
@@ -60,11 +70,11 @@ Los puntos de las preguntas incluidas son inventados, no vienen de una encuesta 
 
 ## Sonidos
 
-La música y los efectos son originales y se generan con `herramientas/generar_sonidos.py`. Para usar los tuyos, sigue `sonidos/mios/LEEME.txt`.
+La música y los efectos son originales y se generan con `herramientas/generar_sonidos.py`, menos los aplausos, que son una grabación real de uso libre (`licencias/aplausos.txt`). Para usar los tuyos, sigue `sonidos/mios/LEEME.txt`.
 
 ## Archivos
 
-- `juego.py`: reglas. `servidor.py`: servidor local. `compartir.py`: enlace con Tailscale. `web/`: pantallas.
+- `juego.py`: reglas. `sala.py`: sesiones. `mando.py`: turnos de control. `servidor.py`: servidor local. `compartir.py`: enlace con Tailscale. `web/`: pantallas.
 - Pruebas: `python -m unittest discover pruebas`
 
 ## Créditos

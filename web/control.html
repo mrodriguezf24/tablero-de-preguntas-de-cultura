@@ -13,6 +13,15 @@
 <div id="aviso" role="status"></div>
 <div id="desconectado" hidden>Reconectando con el tablero…</div>
 <main id="app"></main>
+<form id="hoja" hidden autocomplete="off">
+  <div>
+    <label for="nombre" id="hoja-titulo"></label>
+    <input id="nombre" type="text" maxlength="18" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <button type="button" id="borrar">Borrar</button>
+    <button type="submit" class="principal">Guardar</button>
+    <button type="button" id="cancelar">Cancelar</button>
+  </div>
+</form>
 <script src="/web/comun.js"></script>
 <script src="/web/control.js"></script>
 </body>
